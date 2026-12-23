@@ -17,6 +17,7 @@ const resetNextId = (): void => {
 export { INTERNAL_H, INTERNAL_W } from './config/constants'
 
 import {
+  BOSS_INTERVAL,
   GROUND_HEIGHT,
   GROUND_Y,
   HEAL_KILL_THRESHOLD,
@@ -29,9 +30,11 @@ import {
   MAX_PARTICLES_LOW_PERF,
   PLANT_X,
   PLANT_Y,
+  STAGES_PER_LEVEL,
   SUB_STEP_SIZE,
 } from './config/constants'
 import { drawGame as renderGame } from './rendering/draw-game'
+import { getViewport } from './rendering/viewport'
 
 export type ZombieType = 'basic' | 'fast' | 'tank' | 'shield' | 'mutant' | 'boss'
 
@@ -66,7 +69,6 @@ export interface Projectile {
   speed: number
   damage: number
   size: number
-  color: string
 }
 
 export interface Particle {
@@ -386,7 +388,7 @@ const resetWave = (state: GameState) => {
   state.projectiles = []
   state.waveState.spawned = 0
   state.waveState.killed = 0
-  state.waveState.isBoss = state.wave % 5 === 0
+  state.waveState.isBoss = state.wave % BOSS_INTERVAL === 0
   state.waveState.totalToSpawn = state.waveState.isBoss ? 1 : 10 + Math.floor(state.wave * 1.5)
   state.waveState.spawnRate = state.waveState.isBoss ? 0.5 : 1 + state.wave * 0.1
 }
@@ -656,7 +658,7 @@ const runUpdateStep = (state: GameState, dt: number) => {
   state.timers.gameTime += dt
 
   // Evolution
-  const totalEvolutions = (state.plant.level - 1) * 5 + (state.plant.stage - 1)
+  const totalEvolutions = (state.plant.level - 1) * STAGES_PER_LEVEL + (state.plant.stage - 1)
   const requiredProgress = 100 * 1.2 ** totalEvolutions
   const evolutionSpeed = getEvolutionSpeed(state.upgrades.evolutionSpeedLevel)
 
@@ -665,7 +667,7 @@ const runUpdateStep = (state: GameState, dt: number) => {
   if (state.plant.evolutionProgress >= requiredProgress) {
     state.plant.evolutionProgress -= requiredProgress
     state.plant.stage++
-    if (state.plant.stage > 5) {
+    if (state.plant.stage > STAGES_PER_LEVEL) {
       state.plant.stage = 1
       state.plant.level++
 
@@ -996,7 +998,6 @@ const runUpdateStep = (state: GameState, dt: number) => {
         speed: 400,
         damage: calculatePlantDamage(state),
         size: state.plant.projectileSize,
-        color: '#84cc16',
       })
     }
   }
@@ -1212,9 +1213,7 @@ export const handleCanvasClick = (
   canvasH: number,
 ) => {
   state.stats.totalClicks++
-  const scale = Math.min(canvasW / INTERNAL_W, canvasH / INTERNAL_H)
-  const offsetX = (canvasW - INTERNAL_W * scale) / 2
-  const offsetY = (canvasH - INTERNAL_H * scale) / 2
+  const { scale, offsetX, offsetY } = getViewport(canvasW, canvasH)
 
   const internalX = (x - offsetX) / scale
   const internalY = (y - offsetY) / scale

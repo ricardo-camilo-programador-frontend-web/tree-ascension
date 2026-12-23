@@ -3,10 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#07140f" />
+    <meta name="theme-color" content="#24100c" />
     <meta name="description" content="Idle Tower Defense - A 2D incremental idle tower defense game" />
     <link rel="icon" type="image/png" href="/icon.png" />
     <link rel="apple-touch-icon" href="/icon.png" />
+    <link rel="preload" href="/fonts/caprasimo-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="manifest" href="/manifest.json" />
     <link rel="canonical" href="https://rc-tree-ascension.netlify.app/" />
     <meta property="og:type" content="website" />
@@ -19,25 +20,21 @@
     <meta name="google-adsense-account" content="ca-pub-6735039970151788" />
     <style>
       :root { color-scheme: dark; }
-      html, body { margin: 0; height: 100%; background: #07140f; color: #f3f7f1; }
+      html, body { margin: 0; height: 100%; background: #24100c; color: #fbeedd; }
       body { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
       #root { flex: 1; min-height: 0; }
-      .skip-link { position: absolute; left: 8px; top: 8px; transform: translateY(-150%); background: #ffe08a; color: #1c1406; padding: 8px 12px; border-radius: 10px; z-index: 20; }
+      .skip-link { position: absolute; left: 8px; top: 8px; transform: translateY(-150%); background: #ffd166; color: #2b1206; padding: 8px 12px; border-radius: 10px; z-index: 20; }
       .skip-link:focus { transform: none; }
-      .mast { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 12px; background: #10241b; border-bottom: 1px solid #3d6b52; }
-      .mast-brand { min-width: 10rem; }
-      .mast-kicker { margin: 0; font: 600 11px/1.2 ui-sans-serif, system-ui, sans-serif; letter-spacing: 0.16em; text-transform: uppercase; color: #c9ddd0; }
-      .mast h1 { margin: 0; font-family: Palatino, "Palatino Linotype", Georgia, serif; font-size: 2.15rem; line-height: 1; font-weight: 700; color: #f3f7f1; }
-      #hud-slot { flex: 1 1 16rem; min-width: 0; }
+      .mast { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; padding: 8px 12px; background: var(--color-canopy-bg, #24100c); }
+      .mast h1 { margin: 0; font-family: "Caprasimo", "Cooper Black", Georgia, serif; font-size: 1.35rem; line-height: 40px; font-weight: 400; color: var(--color-canopy-text, #fbeedd); }
+      #hud-slot { flex: 1 1 100%; min-width: 0; }
+      @media (min-width: 1024px) { .mast { padding: 8px 20px; } .mast h1 { font-size: 1.75rem; } #hud-slot { flex-basis: 0; } }
     </style>
   </head>
   <body>
     <a class="skip-link" href="#game">Skip to game</a>
     <header class="mast">
-      <div class="mast-brand">
-        <p class="mast-kicker">Idle tower defense</p>
-        <h1>Tree Ascension</h1>
-      </div>
+      <h1>Tree Ascension</h1>
       <div id="hud-slot"></div>
     </header>
     <div id="root"></div>

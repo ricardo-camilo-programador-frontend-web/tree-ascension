@@ -39,6 +39,36 @@ describe('saveSystem', () => {
       expect(loaded?.plant.baseDamage).toBe(160)
     })
 
+    it('keeps the stage and its progress across a reload', () => {
+      const state = createInitialState()
+      state.plant.level = 4
+      state.plant.stage = 5
+      state.plant.evolutionProgress = 321.5
+
+      saveGame(state)
+      const loaded = loadGame()
+
+      expect(loaded?.plant.stage).toBe(5)
+      expect(loaded?.plant.evolutionProgress).toBe(321.5)
+    })
+
+    it.each([
+      ['saves from before growth was stored', undefined, undefined],
+      ['an out-of-range stage', 9, 50],
+      ['a fractional stage', 2.5, 50],
+    ])('restarts the level for %s', (_name, stage, evolutionProgress) => {
+      const state = createInitialState()
+      state.plant.level = 3
+      Object.assign(state.plant, { stage, evolutionProgress })
+
+      saveGame(state)
+      const loaded = loadGame()
+
+      expect(loaded?.plant.level).toBe(3)
+      expect(loaded?.plant.stage).toBe(1)
+      expect(loaded?.plant.evolutionProgress).toBe(0)
+    })
+
     it('returns null when no save exists', () => {
       expect(loadGame()).toBeNull()
     })

@@ -101,7 +101,7 @@ export default function ConfirmModal({
 
   return (
     <div className="fixed inset-0 z-[9998] flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-[#07140f]/85 backdrop-blur-sm" aria-hidden="true" />
+      <div className="absolute inset-0 bg-canopy-bg/85 backdrop-blur-sm" aria-hidden="true" />
       {closeOnBackdrop ? (
         <button
           type="button"

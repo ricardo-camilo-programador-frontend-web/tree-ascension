@@ -240,5 +240,11 @@ export const en: TranslationSet = {
     solLocked: 'Unlocks at plant level 500',
     adLoading: 'Loading advertisement',
     adError: 'Advertisement unavailable',
+    ascension: 'Ascension',
+    sprout: 'Sprout',
+    blossom: 'Blossom',
+    tree: 'Tree',
+    spirit: 'Spirit',
+    divine: 'Divine',
   },
 }

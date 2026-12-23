@@ -10,6 +10,12 @@ export const GROUND_Y = CANVAS_H - GROUND_HEIGHT
 export const PLANT_X = 150
 export const PLANT_Y = CANVAS_H - 120
 
+/** Lowest world row shown in the scene; the soil panel continues the ground below it. */
+export const VISIBLE_H = 524
+
+export const STAGES_PER_LEVEL = 5
+export const BOSS_INTERVAL = 5
+
 export const PORTAL_WIDTH_RATIO = 0.1
 
 export const MAX_PARTICLES = 200

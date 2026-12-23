@@ -1,3 +1,4 @@
+import { PORTAL_WIDTH_RATIO, VISIBLE_H } from '../config/constants'
 import type { FloatingText, GameState, Particle, SunBurst } from '../game'
 
 export function drawParticles(
@@ -84,37 +85,37 @@ export function drawPortal(
   if (state.waveState.spawned >= state.waveState.totalToSpawn) return
 
   ctx.save()
-  // Portal spans full height of play area (approx 10% width)
-  const portalWidth = internalW * 0.1
-  const portalHeight = internalH
-  ctx.translate(internalW - portalWidth / 2, internalH / 2)
+  // A tear in the horizon where the path ends, tall enough for a boss to step through
+  const portalWidth = internalW * PORTAL_WIDTH_RATIO * 0.7
+  const portalHeight = internalH * 0.36
+  ctx.translate(internalW - portalWidth * 0.25, VISIBLE_H - 6 - portalHeight)
 
-  // Portal glow
-  ctx.shadowColor = '#a855f7'
-  ctx.shadowBlur = 50
-
-  // Portal body
-  const gradient = ctx.createRadialGradient(0, 0, 10, 0, 0, portalHeight / 2)
-  gradient.addColorStop(0, '#000000')
-  gradient.addColorStop(0.3, '#581c87')
-  gradient.addColorStop(0.7, '#7e22ce')
-  gradient.addColorStop(1, 'transparent')
-
+  ctx.save()
+  ctx.scale(portalWidth / portalHeight, 1)
+  const gradient = ctx.createRadialGradient(0, 0, portalHeight * 0.1, 0, 0, portalHeight)
+  gradient.addColorStop(0, '#12040f')
+  gradient.addColorStop(0.5, '#3d0d3a')
+  gradient.addColorStop(0.72, '#b03a8c')
+  gradient.addColorStop(0.8, 'rgba(255, 159, 201, 0.75)')
+  gradient.addColorStop(1, 'rgba(176, 58, 140, 0)')
   ctx.fillStyle = gradient
   ctx.beginPath()
-  ctx.ellipse(0, 0, portalWidth, portalHeight / 1.5, 0, 0, Math.PI * 2)
+  ctx.arc(0, 0, portalHeight, 0, Math.PI * 2)
   ctx.fill()
+  ctx.restore()
 
-  // Subtle particles inside portal
-  ctx.fillStyle = '#d8b4fe'
+  ctx.fillStyle = '#ffc4e0'
   for (let i = 0; i < portalParticleSeeds.length; i++) {
     const seed = portalParticleSeeds[i]
-    const px = seed.offset * portalWidth
-    const py = (seed.yOffset - 0.5) * portalHeight * 0.8
-    const size = seed.size
     ctx.globalAlpha = 0.5 + Math.sin(state.timers.gameTime * 2 + i) * 0.3
     ctx.beginPath()
-    ctx.arc(px, py, size, 0, Math.PI * 2)
+    ctx.arc(
+      seed.offset * portalWidth * 0.7,
+      (seed.yOffset - 0.5) * portalHeight * 1.2,
+      seed.size * 0.8,
+      0,
+      Math.PI * 2,
+    )
     ctx.fill()
   }
 

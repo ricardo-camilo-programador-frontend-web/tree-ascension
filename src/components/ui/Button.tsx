@@ -4,7 +4,7 @@ import { cn } from '../../ui/cn'
 const variants = {
   primary:
     'bg-canopy-leaf-btn text-canopy-on-leaf hover:brightness-110 disabled:bg-canopy-bg disabled:text-canopy-muted',
-  sap: 'bg-canopy-sap text-canopy-ink hover:brightness-105 disabled:bg-canopy-bg disabled:text-canopy-muted',
+  sap: 'bg-canopy-sap-fill text-canopy-ink hover:brightness-105 disabled:bg-canopy-bg disabled:text-canopy-muted',
   secondary:
     'border border-canopy-line bg-canopy-raised text-canopy-text hover:border-canopy-leaf disabled:text-canopy-muted',
   danger:
