@@ -22,7 +22,7 @@ export function CostTag({
     <span
       className={cn(
         'relative flex w-full items-center justify-center overflow-hidden rounded-full font-bold tabular-nums',
-        compact ? 'min-h-6 gap-0.5 px-1 text-xs' : 'min-h-7 gap-1 px-2 text-sm',
+        compact ? 'min-h-6 gap-0.5 px-0.5 text-[11px] sm:text-xs' : 'min-h-7 gap-1 px-2 text-sm',
         canAfford ? 'bg-canopy-sap-fill text-canopy-ink' : 'bg-canopy-bg text-canopy-sap',
       )}
     >
@@ -33,7 +33,7 @@ export function CostTag({
         />
       )}
       <Zap
-        className={cn('relative shrink-0', compact ? 'h-3 w-3' : 'h-3.5 w-3.5')}
+        className={cn('relative shrink-0', compact ? 'hidden h-3 w-3 sm:block' : 'h-3.5 w-3.5')}
         aria-hidden="true"
       />
       <span className="relative">{formatNumber(cost)}</span>

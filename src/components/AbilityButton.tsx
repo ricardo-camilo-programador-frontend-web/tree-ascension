@@ -73,7 +73,7 @@ export default function AbilityButton({
         onClick={onInfo}
         aria-label={`${title} — ${copy.description}`}
         title={title}
-        className="relative w-9 shrink-0 hover:brightness-125"
+        className="relative w-8 shrink-0 rounded-b-2xl -outline-offset-2 hover:brightness-125 sm:w-9"
       >
         <svg viewBox="0 0 28 50" className="mx-auto h-full" aria-hidden="true">
           <clipPath id={clipId}>
@@ -113,7 +113,7 @@ export default function AbilityButton({
           onClick={onClick}
           disabled={!canAfford}
           aria-label={`${isUnlocked ? copy.upgrades : copy.unlock}${count > 1 ? ` x${count}` : ''}: ${title}, ${status}, ${effect}, ${copy.cost} ${formatNumber(cost)}`}
-          className="flex min-w-0 flex-1 flex-col justify-center gap-0.5 pr-1.5 text-left transition active:scale-[0.97] disabled:cursor-not-allowed disabled:active:scale-100"
+          className="flex min-w-0 flex-1 flex-col justify-center gap-0.5 rounded-b-2xl pr-1 text-left -outline-offset-2 transition sm:pr-1.5 active:scale-[0.97] disabled:cursor-not-allowed disabled:active:scale-100"
         >
           <span className="flex w-full items-baseline justify-between gap-1 text-[11px] leading-tight">
             <span className="hidden truncate font-semibold text-canopy-text xl:block">{title}</span>
