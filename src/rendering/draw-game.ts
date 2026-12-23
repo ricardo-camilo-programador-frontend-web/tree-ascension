@@ -30,7 +30,7 @@ export function drawGame(
 
   // Draw Zombies
   for (const z of state.zombies) {
-    drawZombie(ctx, z, state.timers.gameTime, CANVAS_W)
+    drawZombie(ctx, z, state.timers.gameTime, state.plant.level)
   }
 
   // Draw Suns
