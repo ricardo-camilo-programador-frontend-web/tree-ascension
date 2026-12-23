@@ -1,3 +1,4 @@
+import { STAGES_PER_LEVEL } from './config/constants'
 import { calculateMaxHp, createInitialState, type GameState } from './game'
 
 const SAVE_KEY = 'plant_clicker_save'
@@ -10,6 +11,9 @@ export interface SaveData {
   timestamp: number
   player: {
     level: number
+    /** Absent in saves made before growth was persisted */
+    stage?: number
+    evolutionProgress?: number
     energy: number
     hp: number
     maxHp: number
@@ -61,6 +65,8 @@ function mapStateToSave(state: GameState): SaveData {
     timestamp: Date.now(),
     player: {
       level: state.plant.level,
+      stage: state.plant.stage,
+      evolutionProgress: state.plant.evolutionProgress,
       energy: state.energy,
       hp: state.playerHealth,
       maxHp: state.maxPlayerHealth,
@@ -117,11 +123,25 @@ function mapStateToSave(state: GameState): SaveData {
   }
 }
 
+/** Growth inside the current level; anything missing or corrupted restarts the level. */
+function restoreGrowth({ stage, evolutionProgress }: SaveData['player']): {
+  stage: number
+  evolutionProgress: number
+} {
+  if (!Number.isInteger(stage) || stage === undefined || stage < 1 || stage > STAGES_PER_LEVEL) {
+    return { stage: 1, evolutionProgress: 0 }
+  }
+  const isValidProgress =
+    evolutionProgress !== undefined && Number.isFinite(evolutionProgress) && evolutionProgress >= 0
+  return { stage, evolutionProgress: isValidProgress ? evolutionProgress : 0 }
+}
+
 function mapSaveToState(save: SaveData): GameState {
   const state = createInitialState()
 
   // Restore player
   state.plant.level = save.player.level
+  Object.assign(state.plant, restoreGrowth(save.player))
   state.energy = save.player.energy
   state.playerHealth = save.player.hp
   state.maxPlayerHealth = save.player.maxHp

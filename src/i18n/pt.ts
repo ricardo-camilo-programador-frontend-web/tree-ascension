@@ -242,5 +242,11 @@ export const pt: TranslationSet = {
     solLocked: 'Desbloqueia no nível 500 da planta',
     adLoading: 'Carregando anúncio',
     adError: 'Anúncio indisponível',
+    ascension: 'Ascensão',
+    sprout: 'Broto',
+    blossom: 'Flor',
+    tree: 'Árvore',
+    spirit: 'Espírito',
+    divine: 'Divina',
   },
 }

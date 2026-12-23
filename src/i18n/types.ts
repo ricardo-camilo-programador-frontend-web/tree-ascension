@@ -238,6 +238,12 @@ export type TranslationSet = {
     solLocked: string
     adLoading: string
     adError: string
+    ascension: string
+    sprout: string
+    blossom: string
+    tree: string
+    spirit: string
+    divine: string
   }
 }
 

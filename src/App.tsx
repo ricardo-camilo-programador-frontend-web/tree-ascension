@@ -3,8 +3,6 @@ import {
   FastForward,
   Leaf,
   MousePointer2,
-  ShieldAlert,
-  ShoppingCart,
   Skull,
   Sparkles,
   Sun,
@@ -13,7 +11,7 @@ import {
   Zap,
 } from 'lucide-react'
 import type React from 'react'
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { initGlobalAds } from './ads/adsterra'
 import { type AudioSettings, getAudioSettings, updateAudioSettings } from './audio'
@@ -21,9 +19,9 @@ import AdsterraAd from './components/AdsterraAd'
 import ConfirmModal from './components/ConfirmModal'
 import { GameHeader } from './components/GameHeader'
 import { dismissOnboarding, hasSeenOnboarding, OnboardingHint } from './components/OnboardingHint'
-import { type ShopEntry, ShopPanel } from './components/ShopPanel'
+import { type AbilityEntry, PodBranch } from './components/PodBranch'
+import { type BuyMultiplier, RootSystem, type ShopEntry } from './components/RootSystem'
 import { showToast, ToastContainer } from './components/Toast'
-import { Button } from './components/ui/Button'
 import { I18nProvider } from './i18n/provider'
 import { uiText } from './i18n/ui-text'
 
@@ -34,7 +32,7 @@ const SettingsModal = lazy(() => import('./components/SettingsModal'))
 const SkillEvolutionModal = lazy(() => import('./components/SkillEvolutionModal'))
 const SkillInfoModal = lazy(() => import('./components/SkillInfoModal'))
 
-import { SAVE_INTERVAL, UI_SYNC_INTERVAL } from './config/constants'
+import { SAVE_INTERVAL, STAGES_PER_LEVEL, UI_SYNC_INTERVAL } from './config/constants'
 import {
   buyUpgrade,
   createInitialState,
@@ -47,20 +45,14 @@ import {
   updateGame,
 } from './game'
 import { type Language, languages, t } from './i18n'
+import { getTrunkX } from './rendering/viewport'
 import { exportSave, importSave, loadGame, resetSave, saveGame } from './saveSystem'
+import { applyTier, getTier, getTierIndex } from './ui/ascension'
 import { formatNumber } from './utils/number'
 import { fpsCounter, isPageHidden } from './utils/performance'
 
-const LEAVES = [
-  { left: '6%', delay: '0s', duration: '12s', size: '12px' },
-  { left: '18%', delay: '1.4s', duration: '9s', size: '16px' },
-  { left: '33%', delay: '2.2s', duration: '14s', size: '11px' },
-  { left: '47%', delay: '0.6s', duration: '10s', size: '15px' },
-  { left: '61%', delay: '3s', duration: '13s', size: '13px' },
-  { left: '74%', delay: '1.8s', duration: '11s', size: '17px' },
-  { left: '86%', delay: '2.6s', duration: '9.5s', size: '12px' },
-  { left: '94%', delay: '0.2s', duration: '15s', size: '14px' },
-]
+/** Sharper than this costs fill rate without a visible gain. */
+const MAX_PIXEL_DENSITY = 2
 
 function LoadingNote({ lang }: { lang: Language }) {
   return (
@@ -112,8 +104,10 @@ export default function App() {
   const gameState = useRef<GameState>(createInitialState())
   const [uiState, setUiState] = useState(() => mapStateToUI(gameState.current))
   const [fps, setFps] = useState(0)
-  const [isShopOpen, setIsShopOpen] = useState(false)
-  const [buyMultiplier, setBuyMultiplier] = useState<number | 'MAX'>(1)
+  const [trunkX, setTrunkX] = useState(0)
+  const [ascensions, setAscensions] = useState(0)
+  const tierRef = useRef(0)
+  const [buyMultiplier, setBuyMultiplier] = useState<BuyMultiplier>(1)
   const [showResetModal, setShowResetModal] = useState(false)
   const [showSettingsModal, setShowSettingsModal] = useState(false)
   const [exportString, setExportString] = useState('')
@@ -136,6 +130,9 @@ export default function App() {
   const langRef = useRef(lang)
   langRef.current = lang
 
+  const tier = getTier(uiState.plant.level)
+  useLayoutEffect(() => applyTier(tier), [tier])
+
   useEffect(() => {
     initGlobalAds()
 
@@ -144,6 +141,9 @@ export default function App() {
       gameState.current = loadedState
       setUiState(mapStateToUI(loadedState))
     }
+
+    // A loaded save is already in its form; only live growth is celebrated.
+    tierRef.current = getTierIndex(gameState.current.plant.level)
 
     // Initialize audio settings from localStorage
     const savedAudio = getAudioSettings()
@@ -154,14 +154,17 @@ export default function App() {
     const ctx = canvas.getContext('2d')
     if (!ctx) return
 
+    const scene = canvas.parentElement
+    let width = 0
+    let height = 0
     const resize = () => {
-      const parent = canvas.parentElement
-      if (parent) {
-        canvas.width = parent.clientWidth
-        canvas.height = parent.clientHeight
-      }
+      if (!scene) return
+      width = scene.clientWidth
+      height = scene.clientHeight
+      setTrunkX(getTrunkX(width, height))
     }
-    window.addEventListener('resize', resize)
+    const sceneObserver = new ResizeObserver(resize)
+    if (scene) sceneObserver.observe(scene)
     resize()
 
     let animationFrameId: number
@@ -170,7 +173,18 @@ export default function App() {
       fpsCounter.tick()
       // updateGame handles dt internally using Date.now() for background progression
       updateGame(gameState.current, 0)
-      drawGame(ctx, canvas.width, canvas.height, gameState.current)
+      const density = gameState.current.settings.lowPerformance
+        ? 1
+        : Math.min(MAX_PIXEL_DENSITY, window.devicePixelRatio || 1)
+      const bufferWidth = Math.round(width * density)
+      const bufferHeight = Math.round(height * density)
+      // Assigning a canvas size clears it, so only do it when something changed.
+      if (canvas.width !== bufferWidth || canvas.height !== bufferHeight) {
+        canvas.width = bufferWidth
+        canvas.height = bufferHeight
+      }
+      ctx.setTransform(density, 0, 0, density, 0, 0)
+      drawGame(ctx, width, height, gameState.current)
 
       animationFrameId = requestAnimationFrame(render)
     }
@@ -180,6 +194,19 @@ export default function App() {
     const uiInterval = setInterval(() => {
       setUiState(mapStateToUI(gameState.current))
       setFps(fpsCounter.fps)
+
+      const { level } = gameState.current.plant
+      const tierIndex = getTierIndex(level)
+      if (tierIndex > tierRef.current) {
+        const copy = t[langRef.current]
+        setAscensions(count => count + 1)
+        showToast(
+          `${uiText(copy, 'ascension')}: ${uiText(copy, getTier(level).id)}`,
+          'success',
+          5000,
+        )
+      }
+      tierRef.current = tierIndex
 
       // Wave completion notification
       if (gameState.current.waveCompleted) {
@@ -207,7 +234,6 @@ export default function App() {
         setShowSettingsModal(false)
         setShowResetModal(false)
         setShowProgressPanel(false)
-        setIsShopOpen(false)
         setConfirmModal(prev => ({ ...prev, open: false }))
         const state = gameState.current
         state.modal.isOpen = false
@@ -224,7 +250,7 @@ export default function App() {
     window.addEventListener('keydown', handleKeyDown)
 
     return () => {
-      window.removeEventListener('resize', resize)
+      sceneObserver.disconnect()
       window.removeEventListener('keydown', handleKeyDown)
       cancelAnimationFrame(animationFrameId)
       clearInterval(uiInterval)
@@ -238,7 +264,7 @@ export default function App() {
     const rect = canvas.getBoundingClientRect()
     const x = e.clientX - rect.left
     const y = e.clientY - rect.top
-    handleCanvasClick(gameState.current, x, y, canvas.width, canvas.height)
+    handleCanvasClick(gameState.current, x, y, rect.width, rect.height)
     setUiState(mapStateToUI(gameState.current))
   }
 
@@ -277,6 +303,7 @@ export default function App() {
     try {
       const newState = importSave(importString)
       gameState.current = newState
+      tierRef.current = getTierIndex(newState.plant.level)
       setUiState(mapStateToUI(newState))
       saveGame(newState)
       setImportString('')
@@ -431,7 +458,7 @@ export default function App() {
         * uiState.plant.damageMultiplier
         * 2
         * 1.15 ** (uiState.upgrades.clickLevel - 1)
-      return `${formatNumber(dmg)} Damage`
+      return formatNumber(dmg)
     } else if (id === 'energy') {
       return `x${formatNumber(uiState.energyMultiplier)}`
     } else if (id === 'evolutionSpeed') {
@@ -497,7 +524,7 @@ export default function App() {
       .join(' ')
   }
 
-  const totalEvolutions = (uiState.plant.level - 1) * 5 + (uiState.plant.stage - 1)
+  const totalEvolutions = (uiState.plant.level - 1) * STAGES_PER_LEVEL + (uiState.plant.stage - 1)
   const requiredProgress = 100 * 1.2 ** totalEvolutions
   const evoPercent = Math.max(
     0,
@@ -527,9 +554,6 @@ export default function App() {
     icon: React.ReactNode,
     title: string,
     level: number,
-    accentClass: string,
-    ability?: ShopEntry['ability'],
-    unavailableReason?: string,
   ): ShopEntry => {
     const info = getCostInfo(id, level)
     return {
@@ -541,11 +565,8 @@ export default function App() {
       count: info.count,
       canAfford: info.count > 0 && uiState.energy >= info.cost,
       effect: getSkillEffect(id),
-      accentClass,
       onBuy: () => handleBuy(id),
       onInfo: () => handleSkillInfo(id),
-      ability,
-      unavailableReason,
     }
   }
 
@@ -555,79 +576,77 @@ export default function App() {
       <Sword className="h-5 w-5 text-canopy-hp" />,
       t[lang].damage,
       uiState.upgrades.damageLevel,
-      'border-l-4 border-l-canopy-hp',
     ),
     makeEntry(
       'speed',
       <Clock className="h-5 w-5 text-canopy-leaf" />,
       t[lang].attackSpeed,
       uiState.upgrades.speedLevel,
-      'border-l-4 border-l-canopy-leaf',
     ),
     makeEntry(
       'click',
       <MousePointer2 className="h-5 w-5 text-canopy-info" />,
       t[lang].clickDamage,
       uiState.upgrades.clickLevel,
-      'border-l-4 border-l-canopy-info',
     ),
     makeEntry(
       'energy',
       <Zap className="h-5 w-5 text-canopy-sap" />,
       t[lang].energyMultiplier,
       uiState.upgrades.energyLevel,
-      'border-l-4 border-l-canopy-sap',
     ),
     makeEntry(
       'evolutionSpeed',
       <FastForward className="h-5 w-5 text-canopy-info" />,
       t[lang].evolutionSpeed,
       uiState.upgrades.evolutionSpeedLevel,
-      'border-l-4 border-l-canopy-info',
     ),
     makeEntry(
       'grass',
       <Leaf className="h-5 w-5 text-canopy-leaf" />,
       t[lang].grassDamage,
       uiState.upgrades.grassLevel,
-      'border-l-4 border-l-canopy-leaf',
     ),
   ]
 
-  const abilities: ShopEntry[] = [
-    makeEntry(
-      'sunBurst',
-      <Sun className="h-5 w-5 text-canopy-sap" />,
-      t[lang].ability1,
-      uiState.abilities.sunBurst.level,
-      'border-l-4 border-l-canopy-sap',
-      uiState.abilities.sunBurst,
-    ),
-    makeEntry(
-      'rootEntangle',
-      <Wind className="h-5 w-5 text-canopy-leaf" />,
-      t[lang].ability2,
-      uiState.abilities.rootEntangle.level,
-      'border-l-4 border-l-canopy-leaf',
-      uiState.abilities.rootEntangle,
-    ),
-    makeEntry(
-      'poisonCloud',
-      <Skull className="h-5 w-5 text-canopy-hp" />,
-      t[lang].ability3,
-      uiState.abilities.poisonCloud.level,
-      'border-l-4 border-l-canopy-hp',
-      uiState.abilities.poisonCloud,
-    ),
-    makeEntry(
-      'solGenerator',
-      <Sparkles className="h-5 w-5 text-canopy-sap" />,
-      t[lang].ability4,
-      uiState.abilities.solGenerator.level,
-      'border-l-4 border-l-canopy-warn',
-      uiState.abilities.solGenerator,
-      uiState.plant.level < 500 ? uiText(t[lang], 'solLocked') : undefined,
-    ),
+  const abilities: AbilityEntry[] = [
+    {
+      ...makeEntry(
+        'sunBurst',
+        <Sun className="h-4 w-4 text-canopy-sap" />,
+        t[lang].ability1,
+        uiState.abilities.sunBurst.level,
+      ),
+      ability: uiState.abilities.sunBurst,
+    },
+    {
+      ...makeEntry(
+        'rootEntangle',
+        <Wind className="h-4 w-4 text-canopy-leaf" />,
+        t[lang].ability2,
+        uiState.abilities.rootEntangle.level,
+      ),
+      ability: uiState.abilities.rootEntangle,
+    },
+    {
+      ...makeEntry(
+        'poisonCloud',
+        <Skull className="h-4 w-4 text-canopy-hp" />,
+        t[lang].ability3,
+        uiState.abilities.poisonCloud.level,
+      ),
+      ability: uiState.abilities.poisonCloud,
+    },
+    {
+      ...makeEntry(
+        'solGenerator',
+        <Sparkles className="h-4 w-4 text-canopy-sap" />,
+        t[lang].ability4,
+        uiState.abilities.solGenerator.level,
+      ),
+      ability: uiState.abilities.solGenerator,
+      unavailableReason: uiState.plant.level < 500 ? uiText(t[lang], 'solLocked') : undefined,
+    },
   ]
 
   const hud = (
@@ -639,7 +658,8 @@ export default function App() {
       maxPlayerHealth={uiState.maxPlayerHealth}
       plantLevel={uiState.plant.level}
       plantStage={uiState.plant.stage}
-      fps={fps}
+      isBoss={uiState.waveState.isBoss}
+      evolutionPercent={evoPercent}
       onLanguageChange={next => {
         setLang(next)
         localStorage.setItem('idleTD_lang', next)
@@ -654,11 +674,12 @@ export default function App() {
     <I18nProvider lang={lang}>
       <div className="flex h-full min-h-0 flex-col overflow-x-hidden overflow-y-auto bg-canopy-bg font-sans text-canopy-text select-none">
         {hudSlot ? createPortal(hud, hudSlot) : hud}
-        <div className="flex h-full min-h-full shrink-0 flex-col">
-          <main id="game" className="relative flex min-h-0 flex-1 flex-col lg:flex-row">
+        <div className="flex min-h-full shrink-0 flex-col">
+          <main id="game" className="relative flex flex-1 flex-col">
             {showSettingsModal && (
               <Suspense fallback={<LoadingNote lang={lang} />}>
                 <SettingsModal
+                  fps={fps}
                   audio={audio}
                   onToggleMute={toggleMute}
                   onVolumeChange={handleVolumeChange}
@@ -715,35 +736,14 @@ export default function App() {
               </Suspense>
             )}
 
-            <div className="relative flex min-h-[16rem] flex-1 flex-col overflow-hidden bg-canopy-bg">
-              {!uiState.settings?.lowPerformance && (
-                <div
-                  className="pointer-events-none absolute inset-0 overflow-hidden opacity-70"
-                  aria-hidden="true"
-                >
-                  {LEAVES.map(leaf => (
-                    <span
-                      key={leaf.left}
-                      className="absolute animate-fall"
-                      style={{
-                        left: leaf.left,
-                        top: '-12%',
-                        animationDuration: leaf.duration,
-                        animationDelay: leaf.delay,
-                        fontSize: leaf.size,
-                      }}
-                    >
-                      🍃
-                    </span>
-                  ))}
-                </div>
-              )}
+            <div className="relative min-h-[17.5rem] flex-1 overflow-hidden">
               <canvas
                 ref={canvasRef}
                 className="absolute inset-0 block h-full w-full"
                 aria-label={t[lang].clickDamage}
                 onClick={handleCanvasClickEvent}
               />
+              <PodBranch lang={lang} energy={uiState.energy} entries={abilities} />
               {showOnboarding && (
                 <OnboardingHint
                   lang={lang}
@@ -753,79 +753,47 @@ export default function App() {
                   }}
                 />
               )}
-              {uiState.waveState.isBoss && (
-                <div className="pointer-events-none absolute top-3 left-1/2 flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-2 rounded-full border border-canopy-hp/50 bg-[#3a1014]/90 px-4 py-2">
-                  <ShieldAlert className="h-5 w-5 text-canopy-hp" aria-hidden="true" />
-                  <span className="font-semibold tracking-wide text-canopy-hp uppercase">
-                    {t[lang].bossWave}
-                  </span>
-                </div>
-              )}
-              <div className="pointer-events-none absolute bottom-3 left-1/2 w-[min(24rem,calc(100%-1.5rem))] -translate-x-1/2 rounded-2xl border border-canopy-line bg-canopy-panel/90 p-3 shadow-xl">
-                <div className="mb-2 flex items-center justify-between gap-3">
-                  <span className="flex items-center gap-1 text-xs font-semibold tracking-wide text-canopy-muted uppercase">
-                    <Sparkles className="h-3 w-3 text-canopy-info" aria-hidden="true" />{' '}
-                    {t[lang].autoEvolution}
-                  </span>
-                  <span className="font-mono text-xs text-canopy-info">
-                    {evoPercent.toFixed(1)}%
-                  </span>
-                </div>
-                <div className="h-2 overflow-hidden rounded-full border border-canopy-line bg-canopy-bg">
-                  <div className="h-full bg-canopy-info" style={{ width: `${evoPercent}%` }} />
-                </div>
-              </div>
             </div>
 
-            {isShopOpen && (
-              <button
-                type="button"
-                className="fixed inset-0 z-40 bg-[#07140f]/75 lg:hidden"
-                aria-label={t[lang].close}
-                onClick={() => setIsShopOpen(false)}
-              />
-            )}
-            <ShopPanel
+            <RootSystem
               lang={lang}
-              open={isShopOpen}
-              onClose={() => setIsShopOpen(false)}
+              trunkX={trunkX}
+              energy={uiState.energy}
               entries={upgrades}
-              abilities={abilities}
               buyMultiplier={buyMultiplier}
               onBuyMultiplier={setBuyMultiplier}
               onSave={handleManualSave}
               onReset={handleResetClick}
               canReset={uiState.wave >= 50 || uiState.plant.level >= 50}
               resets={uiState.resets}
+              animate={!uiState.settings?.lowPerformance}
             />
           </main>
 
-          <div className="border-t border-canopy-line p-2 lg:hidden">
-            <Button className="w-full" onClick={() => setIsShopOpen(true)}>
-              <ShoppingCart className="h-4 w-4" aria-hidden="true" />
-              {t[lang].upgrades}
-            </Button>
-          </div>
-
-          <footer className="border-t border-canopy-line px-3 py-2 text-center text-xs text-canopy-muted">
-            {t[lang].developedBy}{' '}
-            <a
-              href="https://github.com/ricardo-camilo-programador-frontend-web"
-              target="_blank"
-              rel="noreferrer"
-              className="font-semibold text-canopy-leaf underline-offset-2 hover:underline"
-            >
-              Ricardo Camilo
-            </a>
-          </footer>
-          <div className="flex justify-center border-t border-canopy-line px-2 py-2">
+          <div className="flex min-h-16 items-center justify-center px-1 py-1.5 lg:px-20">
             <AdsterraAd zone="bottom_banner" width={320} height={50} lazy />
           </div>
+        </div>
+
+        <footer className="px-3 py-4 text-center text-sm text-canopy-muted">
+          {t[lang].developedBy}{' '}
+          <a
+            href="https://github.com/ricardo-camilo-programador-frontend-web"
+            target="_blank"
+            rel="noreferrer"
+            className="font-semibold text-canopy-leaf underline-offset-2 hover:underline"
+          >
+            Ricardo Camilo
+          </a>
+        </footer>
+        <div className="flex justify-center px-2 pb-4">
+          <AdsterraAd zone="sidebar_banner" width={300} height={250} lazy />
         </div>
 
         <Suspense fallback={<LoadingNote lang={lang} />}>
           <MoringaInfo lang={lang} />
         </Suspense>
+        {ascensions > 0 && <div key={ascensions} className="ascension-burst" aria-hidden="true" />}
         <ToastContainer />
         {showProgressPanel && (
           <Suspense fallback={<LoadingNote lang={lang} />}>

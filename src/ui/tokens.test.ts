@@ -5,7 +5,9 @@ import { contrastPairs, contrastRatio, palette } from './tokens'
 describe('canopy contrast tokens', () => {
   it('keeps every text pair at or above 4.5:1', () => {
     for (const [name, foreground, background] of contrastPairs) {
-      expect(contrastRatio(foreground, background), name).toBeGreaterThanOrEqual(4.5)
+      expect(contrastRatio(palette[foreground], palette[background]), name).toBeGreaterThanOrEqual(
+        4.5,
+      )
     }
   })
 

@@ -2,26 +2,38 @@
 
 @theme {
   --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-display: Palatino, "Palatino Linotype", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --font-display: "Caprasimo", "Cooper Black", Georgia, serif;
   --font-mono: ui-monospace, "Cascadia Code", "Segoe UI Mono", "SFMono-Regular", Menlo, Consolas,
     monospace;
 
-  --color-canopy-bg: #07140f;
-  --color-canopy-panel: #10241b;
-  --color-canopy-raised: #173228;
-  --color-canopy-line: #3d6b52;
-  --color-canopy-text: #f3f7f1;
-  --color-canopy-muted: #c9ddd0;
-  --color-canopy-sap: #ffe08a;
-  --color-canopy-ink: #1c1406;
-  --color-canopy-leaf: #b6f5cf;
-  --color-canopy-leaf-btn: #14663a;
-  --color-canopy-on-leaf: #f4fff8;
-  --color-canopy-hp: #ffb4b4;
-  --color-canopy-info: #c5e4ff;
-  --color-canopy-warn: #ffd7a8;
-  --color-canopy-danger: #8f2424;
-  --color-canopy-on-danger: #fff5f5;
+  --color-canopy-bg: #24100c;
+  --color-canopy-panel: #3a1a13;
+  --color-canopy-raised: #54291c;
+  --color-canopy-line: #a86f4e;
+  --color-canopy-text: #fbeedd;
+  --color-canopy-muted: #e4c7ab;
+  --color-canopy-sap: #ffd166;
+  --color-canopy-sap-fill: #ffd166;
+  --color-canopy-ink: #2b1206;
+  --color-canopy-leaf: #c3e88d;
+  --color-canopy-leaf-btn: #3d6b1f;
+  --color-canopy-on-leaf: #f7ffe9;
+  --color-canopy-hp: #ffb3a3;
+  --color-canopy-info: #a8dcec;
+  --color-canopy-warn: #ffc78f;
+  --color-canopy-danger: #9b2a1f;
+  --color-canopy-on-danger: #fff3ef;
+  --color-canopy-root: #c08a5e;
+  --color-canopy-bark: #5b3420;
+  --color-canopy-foliage: #6f9c3d;
+}
+
+/* Self-hosted Latin subset; other scripts fall through to the system stack. */
+@font-face {
+  font-family: "Caprasimo";
+  src: url("/fonts/caprasimo-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
 }
 
 html,
@@ -73,25 +85,87 @@ body {
 }
 
 @layer utilities {
-  @keyframes fall {
-    0% {
-      transform: translateY(-12vh) rotate(0deg);
-      opacity: 0.85;
-    }
-    100% {
-      transform: translateY(110vh) rotate(240deg);
-      opacity: 0;
+  /* Sap climbs from an affordable root to the tree. Paths are drawn tree -> node. */
+  @keyframes sap-rise {
+    to {
+      stroke-dashoffset: 28;
     }
   }
 
-  .animate-fall {
-    animation: fall linear infinite;
+  .animate-sap {
+    stroke-dasharray: 6 22;
+    animation: sap-rise 1.6s linear infinite;
+  }
+
+  /* No two tubers grow alike. */
+  .tuber {
+    border-radius: 26px 32px 24px 34px / 30px 24px 34px 26px;
+  }
+
+  :nth-child(even) > .tuber {
+    border-radius: 34px 24px 32px 26px / 24px 32px 26px 34px;
   }
 }
 
+/* Matter refines as the plant ascends: lumpy tuber, cut crystal, then pure light. */
+[data-ascension="spirit"] li > article > .tuber {
+  border-radius: 4px 26px;
+}
+
+[data-ascension="divine"] li > article > .tuber {
+  border-radius: 28px;
+  box-shadow: 0 6px 26px rgb(141 155 208 / 45%);
+}
+
+/* One burst when a new form is reached; it also covers the change of palette. */
+@keyframes ascend {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  25% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.3);
+  }
+}
+
+.ascension-burst {
+  position: fixed;
+  inset: -30%;
+  z-index: 45;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle, #fffdf0 0 30%, rgb(255 226 140 / 85%) 45%, transparent 70%);
+  animation: ascend 1.6s ease-out;
+}
+
+/* The study-project button is injected at runtime. Where the page can scroll it would cover the
+   roots, so it moves up into the header, left of the three icon buttons. */
+@media (max-width: 1023px) {
+  body .rcsm-fab {
+    top: 11px;
+    right: 148px;
+    bottom: auto;
+    left: auto;
+    width: 34px;
+    height: 34px;
+    border-width: 2px;
+  }
+}
+
+body .rcsm-fab {
+  /* Below the game's own dialogs, which use z-50 and up */
+  z-index: 40;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-fall,
-  .animate-pulse {
+  .animate-sap,
+  .animate-pulse,
+  .ascension-burst {
     animation: none !important;
   }
 }
