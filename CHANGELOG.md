@@ -19,6 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Price tags fill up as energy approaches the cost
 - Self-hosted Caprasimo display font (SIL OFL 1.1)
 
+### Fixed
+- Plant stage and evolution progress now survive a reload; the stage used to fall back to 1 while its damage bonus stayed
+
 ## [1.0.0] - 2026-06-26
 
 ### Added
