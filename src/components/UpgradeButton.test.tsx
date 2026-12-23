@@ -28,6 +28,25 @@ describe('UpgradeButton', () => {
     expect(onClick).toHaveBeenCalledOnce()
   })
 
+  it('announces how many levels a purchase covers', () => {
+    render(
+      <UpgradeButton
+        icon={<span>sword</span>}
+        title="Plant Damage"
+        level={2}
+        cost={90}
+        count={9}
+        energy={100}
+        canAfford
+        effect="x1.15"
+        onClick={vi.fn()}
+        onInfo={vi.fn()}
+        lang="en"
+      />,
+    )
+    expect(screen.getByRole('button', { name: /upgrades x9/i })).toBeTruthy()
+  })
+
   it('disables the purchase when the player cannot afford it', () => {
     render(
       <UpgradeButton

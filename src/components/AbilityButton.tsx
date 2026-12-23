@@ -104,7 +104,7 @@ export default function AbilityButton({
           type="button"
           onClick={onClick}
           disabled={!canAfford}
-          aria-label={`${isUnlocked ? copy.upgrades : copy.unlock}: ${title}, ${status}, ${effect}, ${copy.cost} ${formatNumber(cost)}`}
+          aria-label={`${isUnlocked ? copy.upgrades : copy.unlock}${count > 1 ? ` x${count}` : ''}: ${title}, ${status}, ${effect}, ${copy.cost} ${formatNumber(cost)}`}
           className={cn(
             'pointer-events-auto flex w-full flex-col gap-1 rounded-2xl bg-canopy-bg/85 p-1.5 text-center transition active:scale-[0.97] disabled:cursor-not-allowed disabled:active:scale-100',
             canAfford && 'hover:bg-canopy-bg',
