@@ -2,6 +2,7 @@ import { Globe, Settings, Trophy, Zap } from 'lucide-react'
 import { BOSS_INTERVAL } from '../config/constants'
 import { type Language, languages, t } from '../i18n'
 import { uiText } from '../i18n/ui-text'
+import { getTier } from '../ui/ascension'
 import { cn } from '../ui/cn'
 import { formatNumber } from '../utils/number'
 import { GrowthRings } from './GrowthRings'
@@ -65,7 +66,7 @@ export function GameHeader({
     <div className="flex min-w-0 items-center justify-between gap-x-2 lg:gap-x-8">
       <div className="flex items-center gap-1.5">
         <Zap
-          className="h-5 w-5 shrink-0 fill-canopy-sap lg:h-6 lg:w-6 text-canopy-sap"
+          className="h-5 w-5 shrink-0 fill-canopy-sap-fill lg:h-6 lg:w-6 text-canopy-sap"
           aria-hidden="true"
         />
         <span className="sr-only">{copy.energy}</span>
@@ -75,18 +76,22 @@ export function GameHeader({
       </div>
 
       <div className="flex items-center gap-2.5 sm:gap-6 lg:gap-8">
-        <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={onOpenProgress}
+          className="flex items-center gap-1.5 rounded-full text-left leading-tight sm:gap-2"
+        >
           <GrowthRings stage={plantStage} progress={evolutionPercent} label={copy.autoEvolution} />
-          <div className="leading-tight">
-            <div className="hidden text-xs whitespace-nowrap text-canopy-muted sm:block">
-              {copy.plantLevel}
-            </div>
-            <div className="text-lg font-bold tabular-nums text-canopy-leaf">
-              <span className="sr-only sm:hidden">{copy.plantLevel} </span>
+          <span>
+            <span className="sr-only">{copy.plantLevel} </span>
+            <span className="block text-lg leading-none font-bold tabular-nums text-canopy-leaf">
               {plantLevel}
-            </div>
-          </div>
-        </div>
+            </span>
+            <span className="hidden text-xs text-canopy-muted min-[380px]:block sm:text-sm">
+              {uiText(copy, getTier(plantLevel).id)}
+            </span>
+          </span>
+        </button>
 
         <div className="leading-tight whitespace-nowrap">
           <div className={cn('text-xs', isBoss ? 'text-canopy-hp' : 'text-canopy-muted')}>

@@ -23,6 +23,7 @@ import { t } from '../i18n'
 import type { Language, TranslationSet } from '../i18n/types'
 import { uiText } from '../i18n/ui-text'
 import { formatNumber } from '../utils/number'
+import { AscensionPath } from './AscensionPath'
 import { EmptyState } from './ui/EmptyState'
 
 interface ProgressPanelProps {
@@ -71,91 +72,91 @@ const achievements: Achievement[] = [
     id: 'first_wave',
     titleKey: 'achievement1Title',
     descriptionKey: 'achievement1Desc',
-    icon: <Target className="w-5 h-5 text-emerald-400" />,
+    icon: <Target className="w-5 h-5 text-canopy-leaf" />,
     condition: state => state.wave >= 1,
   },
   {
     id: 'wave_10',
     titleKey: 'achievement2Title',
     descriptionKey: 'achievement2Desc',
-    icon: <Sword className="w-5 h-5 text-blue-400" />,
+    icon: <Sword className="w-5 h-5 text-canopy-info" />,
     condition: state => state.wave >= 10,
   },
   {
     id: 'wave_50',
     titleKey: 'achievement3Title',
     descriptionKey: 'achievement3Desc',
-    icon: <Trophy className="w-5 h-5 text-yellow-400" />,
+    icon: <Trophy className="w-5 h-5 text-canopy-sap" />,
     condition: state => state.wave >= 50,
   },
   {
     id: 'wave_100',
     titleKey: 'achievement4Title',
     descriptionKey: 'achievement4Desc',
-    icon: <Star className="w-5 h-5 text-purple-400" />,
+    icon: <Star className="w-5 h-5 text-canopy-info" />,
     condition: state => state.wave >= 100,
   },
   {
     id: 'plant_level_10',
     titleKey: 'achievement5Title',
     descriptionKey: 'achievement5Desc',
-    icon: <Leaf className="w-5 h-5 text-green-400" />,
+    icon: <Leaf className="w-5 h-5 text-canopy-leaf" />,
     condition: state => state.plant.level >= 10,
   },
   {
     id: 'plant_level_50',
     titleKey: 'achievement6Title',
     descriptionKey: 'achievement6Desc',
-    icon: <Leaf className="w-5 h-5 text-emerald-400" />,
+    icon: <Leaf className="w-5 h-5 text-canopy-leaf" />,
     condition: state => state.plant.level >= 50,
   },
   {
     id: 'plant_level_100',
     titleKey: 'achievement7Title',
     descriptionKey: 'achievement7Desc',
-    icon: <Leaf className="w-5 h-5 text-cyan-400" />,
+    icon: <Leaf className="w-5 h-5 text-canopy-info" />,
     condition: state => state.plant.level >= 100,
   },
   {
     id: 'first_reset',
     titleKey: 'achievement8Title',
     descriptionKey: 'achievement8Desc',
-    icon: <TrendingUp className="w-5 h-5 text-orange-400" />,
+    icon: <TrendingUp className="w-5 h-5 text-canopy-warn" />,
     condition: state => state.resets >= 1,
   },
   {
     id: 'reset_5',
     titleKey: 'achievement9Title',
     descriptionKey: 'achievement9Desc',
-    icon: <TrendingUp className="w-5 h-5 text-red-400" />,
+    icon: <TrendingUp className="w-5 h-5 text-canopy-hp" />,
     condition: state => state.resets >= 5,
   },
   {
     id: 'reset_10',
     titleKey: 'achievement10Title',
     descriptionKey: 'achievement10Desc',
-    icon: <Award className="w-5 h-5 text-amber-400" />,
+    icon: <Award className="w-5 h-5 text-canopy-sap" />,
     condition: state => state.resets >= 10,
   },
   {
     id: 'energy_1m',
     titleKey: 'achievement11Title',
     descriptionKey: 'achievement11Desc',
-    icon: <Zap className="w-5 h-5 text-yellow-400" />,
+    icon: <Zap className="w-5 h-5 text-canopy-sap" />,
     condition: state => state.energy >= 1000000,
   },
   {
     id: 'energy_1b',
     titleKey: 'achievement12Title',
     descriptionKey: 'achievement12Desc',
-    icon: <Zap className="w-5 h-5 text-yellow-400" />,
+    icon: <Zap className="w-5 h-5 text-canopy-sap" />,
     condition: state => state.energy >= 1000000000,
   },
   {
     id: 'all_abilities',
     titleKey: 'achievement13Title',
     descriptionKey: 'achievement13Desc',
-    icon: <Star className="w-5 h-5 text-pink-400" />,
+    icon: <Star className="w-5 h-5 text-canopy-hp" />,
     condition: state =>
       state.abilities.sunBurst.level > 0
       && state.abilities.rootEntangle.level > 0
@@ -166,14 +167,14 @@ const achievements: Achievement[] = [
     id: 'damage_multiplier_10',
     titleKey: 'achievement14Title',
     descriptionKey: 'achievement14Desc',
-    icon: <Sword className="w-5 h-5 text-red-400" />,
+    icon: <Sword className="w-5 h-5 text-canopy-hp" />,
     condition: state => state.plant.damageMultiplier >= 10,
   },
   {
     id: 'speed_multiplier_5',
     titleKey: 'achievement15Title',
     descriptionKey: 'achievement15Desc',
-    icon: <Clock className="w-5 h-5 text-blue-400" />,
+    icon: <Clock className="w-5 h-5 text-canopy-info" />,
     condition: state => state.plant.attackSpeedMultiplier >= 5,
   },
 ]
@@ -304,7 +305,7 @@ export default function ProgressPanel({ lang, uiState, onClose }: ProgressPanelP
         <div className="p-6 border-b border-canopy-line bg-canopy-raised/60">
           <div className="flex justify-between items-center">
             <div className="flex items-center gap-3">
-              <Trophy className="w-8 h-8 text-yellow-400" />
+              <Trophy className="w-8 h-8 text-canopy-sap" />
               <h2 id="progress-panel-title" className="font-display text-2xl text-canopy-text">
                 {t[lang].progressTitle || 'Progress'}
               </h2>
@@ -338,10 +339,12 @@ export default function ProgressPanel({ lang, uiState, onClose }: ProgressPanelP
 
         {/* Content */}
         <div className="overflow-y-auto max-h-[60vh] p-6 space-y-6">
+          <AscensionPath lang={lang} plantLevel={uiState.plant.level} />
+
           {/* Statistics */}
           <section>
             <h3 className="mb-4 flex items-center gap-2 text-lg font-semibold text-canopy-text">
-              <TrendingUp className="w-5 h-5 text-cyan-400" />
+              <TrendingUp className="w-5 h-5 text-canopy-info" />
               {t[lang].statistics || 'Statistics'}
             </h3>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
@@ -355,7 +358,7 @@ export default function ProgressPanel({ lang, uiState, onClose }: ProgressPanelP
                 <div className="mb-1 text-xs font-semibold uppercase tracking-wide text-canopy-muted">
                   {t[lang].plantLevel}
                 </div>
-                <div className="text-xl font-black text-emerald-400">
+                <div className="text-xl font-black text-canopy-leaf">
                   {uiState.plant.level}-{uiState.plant.stage}
                 </div>
               </div>
@@ -363,13 +366,13 @@ export default function ProgressPanel({ lang, uiState, onClose }: ProgressPanelP
                 <div className="mb-1 text-xs font-semibold uppercase tracking-wide text-canopy-muted">
                   {t[lang].resets}
                 </div>
-                <div className="text-xl font-black text-orange-400">{uiState.resets}</div>
+                <div className="text-xl font-black text-canopy-warn">{uiState.resets}</div>
               </div>
               <div className="rounded-xl border border-canopy-line bg-canopy-bg p-4">
                 <div className="mb-1 text-xs font-semibold uppercase tracking-wide text-canopy-muted">
                   {t[lang].energy || 'Energy'}
                 </div>
-                <div className="text-xl font-black text-yellow-400">
+                <div className="text-xl font-black text-canopy-sap">
                   {formatNumber(uiState.energy)}
                 </div>
               </div>
@@ -377,19 +380,19 @@ export default function ProgressPanel({ lang, uiState, onClose }: ProgressPanelP
                 <div className="mb-1 text-xs font-semibold uppercase tracking-wide text-canopy-muted">
                   {t[lang].totalUpgrades || 'Total Upgrades'}
                 </div>
-                <div className="text-xl font-black text-blue-400">{totalUpgrades}</div>
+                <div className="text-xl font-black text-canopy-info">{totalUpgrades}</div>
               </div>
               <div className="rounded-xl border border-canopy-line bg-canopy-bg p-4">
                 <div className="mb-1 text-xs font-semibold uppercase tracking-wide text-canopy-muted">
                   {t[lang].evolutions || 'Evolutions'}
                 </div>
-                <div className="text-xl font-black text-purple-400">{totalEvolutions}</div>
+                <div className="text-xl font-black text-canopy-info">{totalEvolutions}</div>
               </div>
               <div className="rounded-xl border border-canopy-line bg-canopy-bg p-4">
                 <div className="mb-1 text-xs font-semibold uppercase tracking-wide text-canopy-muted">
                   {t[lang].damageMultiplier || 'Damage Mult'}
                 </div>
-                <div className="text-xl font-black text-red-400">
+                <div className="text-xl font-black text-canopy-hp">
                   x{formatNumber(uiState.plant.damageMultiplier)}
                 </div>
               </div>
@@ -397,7 +400,7 @@ export default function ProgressPanel({ lang, uiState, onClose }: ProgressPanelP
                 <div className="mb-1 text-xs font-semibold uppercase tracking-wide text-canopy-muted">
                   {t[lang].speedMultiplier || 'Speed Mult'}
                 </div>
-                <div className="text-xl font-black text-cyan-400">
+                <div className="text-xl font-black text-canopy-info">
                   x{formatNumber(uiState.plant.attackSpeedMultiplier)}
                 </div>
               </div>
@@ -415,7 +418,7 @@ export default function ProgressPanel({ lang, uiState, onClose }: ProgressPanelP
           {/* Achievements */}
           <section>
             <h3 className="mb-4 flex items-center gap-2 text-lg font-semibold text-canopy-text">
-              <Trophy className="w-5 h-5 text-yellow-400" />
+              <Trophy className="w-5 h-5 text-canopy-sap" />
               {t[lang].achievements || 'Achievements'} ({unlockedAchievements.length}/
               {achievements.length})
             </h3>
@@ -451,7 +454,7 @@ export default function ProgressPanel({ lang, uiState, onClose }: ProgressPanelP
                                 || achievement.id,
                             )}
                           </span>
-                          {isUnlocked && <CheckCircle2 className="w-4 h-4 text-emerald-400" />}
+                          {isUnlocked && <CheckCircle2 className="w-4 h-4 text-canopy-leaf" />}
                         </div>
                         <p className="text-xs text-canopy-muted mt-1">
                           {String(
@@ -470,7 +473,7 @@ export default function ProgressPanel({ lang, uiState, onClose }: ProgressPanelP
           {/* Milestones */}
           <section>
             <h3 className="mb-4 flex items-center gap-2 text-lg font-semibold text-canopy-text">
-              <Target className="w-5 h-5 text-emerald-400" />
+              <Target className="w-5 h-5 text-canopy-leaf" />
               {t[lang].milestones || 'Next Milestones'}
             </h3>
             <div className="space-y-3">

@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Language picker is now an icon button; the FPS readout moved to Options
 
 ### Added
+- Ascension: the whole interface evolves with the plant through five forms (sprout, blossom, tree, spirit, divine), from red clay to clouds and light, with halos that keep multiplying afterwards
+- Ascension path in the Progress panel
 - Price tags fill up as energy approaches the cost
 - Self-hosted Caprasimo display font (SIL OFL 1.1)
 

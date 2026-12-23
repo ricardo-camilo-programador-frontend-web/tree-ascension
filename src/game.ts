@@ -69,7 +69,6 @@ export interface Projectile {
   speed: number
   damage: number
   size: number
-  color: string
 }
 
 export interface Particle {
@@ -999,7 +998,6 @@ const runUpdateStep = (state: GameState, dt: number) => {
         speed: 400,
         damage: calculatePlantDamage(state),
         size: state.plant.projectileSize,
-        color: '#84cc16',
       })
     }
   }

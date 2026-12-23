@@ -79,7 +79,7 @@ export default function AbilityButton({
           </clipPath>
           <path d="M20 0V10" className="stroke-canopy-leaf-btn" strokeWidth="3" />
           <path d={POD} className={isUnlocked ? 'fill-canopy-leaf-btn' : 'fill-canopy-raised'} />
-          <path d={POD} className="fill-canopy-leaf" clipPath={`url(#${clipId})`} />
+          <path d={POD} className="fill-canopy-sap-fill" clipPath={`url(#${clipId})`} />
           <path
             d={POD}
             fill="none"

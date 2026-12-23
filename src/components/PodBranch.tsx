@@ -29,7 +29,7 @@ function Branch(): ReactNode {
           rx="7"
           ry="4.5"
           transform={`rotate(${side * 32} ${x} ${9 + side * 6})`}
-          className="fill-[#6f9c3d]"
+          className="fill-canopy-foliage"
         />
       ))}
       <path
@@ -37,7 +37,7 @@ function Branch(): ReactNode {
         fill="none"
         strokeWidth="5"
         strokeLinecap="round"
-        className="stroke-[#5b3420]"
+        className="stroke-canopy-bark"
       />
     </svg>
   )

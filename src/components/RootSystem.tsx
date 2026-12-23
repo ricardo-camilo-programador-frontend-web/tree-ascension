@@ -104,12 +104,12 @@ export function RootSystem({
             const width = getRootWidth(entry.level)
             return (
               <g key={entry.id}>
-                <path d={path} strokeWidth={width} className="stroke-[#c08a5e]" />
+                <path d={path} strokeWidth={width} className="stroke-canopy-root" />
                 {entry.canAfford && (
                   <path
                     d={path}
                     strokeWidth={Math.max(2, width * 0.4)}
-                    className={cn('stroke-canopy-sap', animate && 'animate-sap')}
+                    className={cn('stroke-canopy-sap-fill', animate && 'animate-sap')}
                   />
                 )}
               </g>

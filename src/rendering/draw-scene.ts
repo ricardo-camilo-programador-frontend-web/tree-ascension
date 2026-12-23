@@ -1,6 +1,6 @@
 import { BOSS_INTERVAL, CANVAS_W, GROUND_Y } from '../config/constants'
 import type { GameState } from '../game'
-import { palette } from '../ui/tokens'
+import { getTier } from '../ui/ascension'
 import { getSky, mixRgb, rgb } from './sky'
 import type { Viewport } from './viewport'
 
@@ -28,6 +28,57 @@ function drawHills(
   ctx.fill()
 }
 
+/** Curtains of light over the spirit form's sky */
+function drawAurora(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  surface: number,
+  time: number,
+): void {
+  const step = 14
+  for (let band = 0; band < 2; band++) {
+    const gradient = ctx.createLinearGradient(0, surface * 0.1, 0, surface * 0.75)
+    const channels = band === 0 ? '131, 242, 234' : '190, 150, 255'
+    gradient.addColorStop(0, `rgba(${channels}, 0)`)
+    gradient.addColorStop(0.6, `rgba(${channels}, 0.3)`)
+    gradient.addColorStop(1, `rgba(${channels}, 0)`)
+    ctx.fillStyle = gradient
+    ctx.beginPath()
+    for (let x = 0; x <= width + step; x += step) {
+      ctx.lineTo(x, surface * (0.22 + band * 0.1 + Math.sin(x * 0.006 + time * 0.2 + band) * 0.09))
+    }
+    for (let x = width + step; x >= 0; x -= step) {
+      ctx.lineTo(x, surface * (0.58 + band * 0.08 + Math.sin(x * 0.008 - time * 0.15) * 0.08))
+    }
+    ctx.closePath()
+    ctx.fill()
+  }
+}
+
+/** Sea of clouds that replaces the hills once the tree is divine */
+function drawClouds(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  surface: number,
+  size: number,
+  seed: number,
+  drift: number,
+  color: string,
+): void {
+  const gap = size * 1.1
+  const shift = drift % gap
+  const cell = Math.floor(drift / gap)
+  ctx.fillStyle = color
+  ctx.beginPath()
+  for (let i = -1; i * gap - shift <= width + size; i++) {
+    const x = i * gap - shift
+    const radius = size * (0.75 + Math.sin((i + cell) * 2.1 + seed) * 0.35)
+    ctx.moveTo(x + radius, surface)
+    ctx.arc(x, surface, radius, 0, Math.PI * 2)
+  }
+  ctx.fill()
+}
+
 /** Backdrop in CSS pixels, so it always fills the canvas whatever its shape. */
 export function drawScene(
   ctx: CanvasRenderingContext2D,
@@ -39,7 +90,8 @@ export function drawScene(
   const { scale, offsetX, offsetY } = viewport
   const surface = offsetY + SURFACE_Y * scale
   const { waveState, upgrades, timers } = state
-  const sky = getSky(state.wave, waveState.killed / Math.max(1, waveState.totalToSpawn))
+  const tier = getTier(state.plant.level)
+  const sky = getSky(state.wave, waveState.killed / Math.max(1, waveState.totalToSpawn), tier.id)
 
   const skyGradient = ctx.createLinearGradient(0, 0, 0, surface)
   skyGradient.addColorStop(0, rgb(sky.top))
@@ -74,20 +126,34 @@ export function drawScene(
   ctx.arc(discX, discY, discR, 0, Math.PI * 2)
   ctx.fill()
 
-  drawHills(ctx, width, surface, 130 * scale, 1.4, rgb(mixRgb(sky.horizon, FAR_HILL, 0.45)))
-  drawHills(ctx, width, surface, 70 * scale, 4.1, rgb(mixRgb(sky.horizon, NEAR_HILL, 0.75)))
+  if (tier.id === 'spirit') drawAurora(ctx, width, surface, timers.gameTime)
+  if (tier.id === 'divine') {
+    drawClouds(
+      ctx,
+      width,
+      surface,
+      78 * scale,
+      0.6,
+      timers.gameTime * 3,
+      'rgba(255, 255, 255, 0.45)',
+    )
+    drawClouds(ctx, width, surface, 46 * scale, 2.9, timers.gameTime * 6, tier.ground[0])
+  } else {
+    drawHills(ctx, width, surface, 130 * scale, 1.4, rgb(mixRgb(sky.horizon, FAR_HILL, 0.45)))
+    drawHills(ctx, width, surface, 70 * scale, 4.1, rgb(mixRgb(sky.horizon, NEAR_HILL, 0.75)))
+  }
 
-  // Laterite ground; ends on the soil panel's own color so the two read as one mass
+  // Ground of the current form; ends on the soil panel's own color so the two read as one mass
   const soil = ctx.createLinearGradient(0, surface, 0, height)
-  soil.addColorStop(0, '#8a4326')
-  soil.addColorStop(0.45, '#64301e')
-  soil.addColorStop(1, palette.panel)
+  soil.addColorStop(0, tier.ground[0])
+  soil.addColorStop(0.45, tier.ground[1])
+  soil.addColorStop(1, tier.palette.panel)
   ctx.fillStyle = soil
   ctx.fillRect(0, surface, width, height - surface)
 
   // Grass thickens as Sharp Grass levels up
   const isToxic = upgrades.grassEvolutions.includes('poison_grass')
-  ctx.strokeStyle = isToxic ? '#b06ad9' : '#7fae45'
+  ctx.strokeStyle = isToxic ? '#b06ad9' : tier.grass
   ctx.lineWidth = Math.max(1.5, 3 * scale)
   const spacing = Math.max(5, (upgrades.grassLevel > 0 ? 12 : 34) * scale)
   const blade = (upgrades.grassLevel > 0 ? 12 + Math.min(10, upgrades.grassLevel * 0.4) : 7) * scale

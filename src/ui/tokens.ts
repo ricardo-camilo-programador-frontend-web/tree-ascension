@@ -1,4 +1,4 @@
-/** Laterite soil, sap and moringa leaf — shared color tokens. Keep in sync with src/index.css @theme. */
+/** Laterite soil, sap and moringa leaf — shared color tokens of the first form. Keep in sync with src/index.css @theme. */
 export const palette = {
   bg: '#24100c',
   panel: '#3a1a13',
@@ -6,7 +6,10 @@ export const palette = {
   line: '#a86f4e',
   text: '#fbeedd',
   muted: '#e4c7ab',
+  /** Sap as text or icon */
   sap: '#ffd166',
+  /** Sap as a filled surface, under `ink` */
+  sapFill: '#ffd166',
   ink: '#2b1206',
   leaf: '#c3e88d',
   leafBtn: '#3d6b1f',
@@ -16,29 +19,35 @@ export const palette = {
   warn: '#ffc78f',
   danger: '#9b2a1f',
   onDanger: '#fff3ef',
-} as const
+  root: '#c08a5e',
+  bark: '#5b3420',
+  foliage: '#6f9c3d',
+}
 
-export type PaletteName = keyof typeof palette
+export type Palette = Readonly<typeof palette>
 
 /** Foreground/background pairs that must stay at or above WCAG AA for body text. */
-export const contrastPairs: ReadonlyArray<readonly [string, string, string]> = [
-  ['text on panel', palette.text, palette.panel],
-  ['text on bg', palette.text, palette.bg],
-  ['muted on panel', palette.muted, palette.panel],
-  ['muted on bg', palette.muted, palette.bg],
-  ['muted on raised', palette.muted, palette.raised],
-  ['sap on panel', palette.sap, palette.panel],
-  ['text on raised', palette.text, palette.raised],
-  ['sap on raised', palette.sap, palette.raised],
-  ['leaf on raised', palette.leaf, palette.raised],
-  ['sap on bg', palette.sap, palette.bg],
-  ['ink on sap', palette.ink, palette.sap],
-  ['onLeaf on leaf button', palette.onLeaf, palette.leafBtn],
-  ['leaf on panel', palette.leaf, palette.panel],
-  ['hp on panel', palette.hp, palette.panel],
-  ['info on panel', palette.info, palette.panel],
-  ['warn on panel', palette.warn, palette.panel],
-  ['onDanger on danger', palette.onDanger, palette.danger],
+export const contrastPairs: ReadonlyArray<readonly [string, keyof Palette, keyof Palette]> = [
+  ['text on panel', 'text', 'panel'],
+  ['text on bg', 'text', 'bg'],
+  ['muted on panel', 'muted', 'panel'],
+  ['muted on bg', 'muted', 'bg'],
+  ['muted on raised', 'muted', 'raised'],
+  ['sap on panel', 'sap', 'panel'],
+  ['text on raised', 'text', 'raised'],
+  ['sap on raised', 'sap', 'raised'],
+  ['leaf on raised', 'leaf', 'raised'],
+  ['sap on bg', 'sap', 'bg'],
+  ['hp on bg', 'hp', 'bg'],
+  ['info on bg', 'info', 'bg'],
+  ['leaf on bg', 'leaf', 'bg'],
+  ['ink on sap', 'ink', 'sapFill'],
+  ['onLeaf on leaf button', 'onLeaf', 'leafBtn'],
+  ['leaf on panel', 'leaf', 'panel'],
+  ['hp on panel', 'hp', 'panel'],
+  ['info on panel', 'info', 'panel'],
+  ['warn on panel', 'warn', 'panel'],
+  ['onDanger on danger', 'onDanger', 'danger'],
 ]
 
 export function relativeLuminance(hex: string): number {

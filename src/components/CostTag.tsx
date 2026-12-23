@@ -19,7 +19,7 @@ export function CostTag({
     <span
       className={cn(
         'relative flex min-h-7 w-full items-center justify-center gap-1 overflow-hidden rounded-full px-2 text-sm font-bold tabular-nums',
-        canAfford ? 'bg-canopy-sap text-canopy-ink' : 'bg-canopy-bg text-canopy-sap',
+        canAfford ? 'bg-canopy-sap-fill text-canopy-ink' : 'bg-canopy-bg text-canopy-sap',
       )}
     >
       {!canAfford && (

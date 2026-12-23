@@ -11,7 +11,7 @@ import {
   Zap,
 } from 'lucide-react'
 import type React from 'react'
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { initGlobalAds } from './ads/adsterra'
 import { type AudioSettings, getAudioSettings, updateAudioSettings } from './audio'
@@ -47,6 +47,7 @@ import {
 import { type Language, languages, t } from './i18n'
 import { getTrunkX } from './rendering/viewport'
 import { exportSave, importSave, loadGame, resetSave, saveGame } from './saveSystem'
+import { applyTier, getTier, getTierIndex } from './ui/ascension'
 import { formatNumber } from './utils/number'
 import { fpsCounter, isPageHidden } from './utils/performance'
 
@@ -104,6 +105,8 @@ export default function App() {
   const [uiState, setUiState] = useState(() => mapStateToUI(gameState.current))
   const [fps, setFps] = useState(0)
   const [trunkX, setTrunkX] = useState(0)
+  const [ascensions, setAscensions] = useState(0)
+  const tierRef = useRef(0)
   const [buyMultiplier, setBuyMultiplier] = useState<BuyMultiplier>(1)
   const [showResetModal, setShowResetModal] = useState(false)
   const [showSettingsModal, setShowSettingsModal] = useState(false)
@@ -127,6 +130,9 @@ export default function App() {
   const langRef = useRef(lang)
   langRef.current = lang
 
+  const tier = getTier(uiState.plant.level)
+  useLayoutEffect(() => applyTier(tier), [tier])
+
   useEffect(() => {
     initGlobalAds()
 
@@ -135,6 +141,9 @@ export default function App() {
       gameState.current = loadedState
       setUiState(mapStateToUI(loadedState))
     }
+
+    // A loaded save is already in its form; only live growth is celebrated.
+    tierRef.current = getTierIndex(gameState.current.plant.level)
 
     // Initialize audio settings from localStorage
     const savedAudio = getAudioSettings()
@@ -185,6 +194,19 @@ export default function App() {
     const uiInterval = setInterval(() => {
       setUiState(mapStateToUI(gameState.current))
       setFps(fpsCounter.fps)
+
+      const { level } = gameState.current.plant
+      const tierIndex = getTierIndex(level)
+      if (tierIndex > tierRef.current) {
+        const copy = t[langRef.current]
+        setAscensions(count => count + 1)
+        showToast(
+          `${uiText(copy, 'ascension')}: ${uiText(copy, getTier(level).id)}`,
+          'success',
+          5000,
+        )
+      }
+      tierRef.current = tierIndex
 
       // Wave completion notification
       if (gameState.current.waveCompleted) {
@@ -281,6 +303,7 @@ export default function App() {
     try {
       const newState = importSave(importString)
       gameState.current = newState
+      tierRef.current = getTierIndex(newState.plant.level)
       setUiState(mapStateToUI(newState))
       saveGame(newState)
       setImportString('')
@@ -713,7 +736,7 @@ export default function App() {
               </Suspense>
             )}
 
-            <div className="relative min-h-[15.5rem] flex-1 overflow-hidden">
+            <div className="relative min-h-[17.5rem] flex-1 overflow-hidden">
               <canvas
                 ref={canvasRef}
                 className="absolute inset-0 block h-full w-full"
@@ -770,6 +793,7 @@ export default function App() {
         <Suspense fallback={<LoadingNote lang={lang} />}>
           <MoringaInfo lang={lang} />
         </Suspense>
+        {ascensions > 0 && <div key={ascensions} className="ascension-burst" aria-hidden="true" />}
         <ToastContainer />
         {showProgressPanel && (
           <Suspense fallback={<LoadingNote lang={lang} />}>

@@ -40,7 +40,7 @@ export function GrowthRings({
                   r={radius}
                   pathLength={100}
                   strokeDasharray={`${filled} 100`}
-                  className={ringStage === stage ? 'stroke-canopy-sap' : 'stroke-canopy-leaf'}
+                  className={ringStage === stage ? 'stroke-canopy-sap-fill' : 'stroke-canopy-leaf'}
                 />
               )}
             </g>

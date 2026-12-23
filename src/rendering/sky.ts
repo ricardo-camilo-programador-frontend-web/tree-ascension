@@ -1,4 +1,5 @@
 import { BOSS_INTERVAL } from '../config/constants'
+import type { TierId } from '../ui/ascension'
 
 type Rgb = readonly [number, number, number]
 
@@ -55,8 +56,7 @@ export function rgb(color: Rgb): string {
   return `rgb(${Math.round(color[0])} ${Math.round(color[1])} ${Math.round(color[2])})`
 }
 
-/** Sky for a wave; `progress` (0–1) eases it toward the next wave's sky. */
-export function getSky(wave: number, progress: number): SkyPhase {
+function getEarthlySky(wave: number, progress: number): SkyPhase {
   const index = (Math.max(1, Math.floor(wave)) - 1) % BOSS_INTERVAL
   const current = PHASES[index]
   // The eclipse holds until the boss falls.
@@ -71,5 +71,26 @@ export function getSky(wave: number, progress: number): SkyPhase {
     disc: mixRgb(current.disc, next.disc, amount),
     discHeight: lerp(current.discHeight, next.discHeight, amount),
     stars: lerp(current.stars, next.stars, amount),
+  }
+}
+
+/** The last forms pull every hour toward their own light; the day still shows through. */
+const TIER_TINT: Partial<
+  Record<TierId, { top: Rgb; horizon: Rgb; amount: number; minStars: number }>
+> = {
+  spirit: { top: [22, 16, 74], horizon: [104, 82, 190], amount: 0.7, minStars: 0.7 },
+  divine: { top: [104, 138, 230], horizon: [255, 220, 214], amount: 0.8, minStars: 0.35 },
+}
+
+/** Sky for a wave; `progress` (0–1) eases it toward the next wave's sky. */
+export function getSky(wave: number, progress: number, tier: TierId = 'sprout'): SkyPhase {
+  const sky = getEarthlySky(wave, progress)
+  const tint = TIER_TINT[tier]
+  if (!tint) return sky
+  return {
+    ...sky,
+    top: mixRgb(sky.top, tint.top, tint.amount),
+    horizon: mixRgb(sky.horizon, tint.horizon, tint.amount),
+    stars: Math.max(sky.stars, tint.minStars),
   }
 }

@@ -18,6 +18,13 @@ describe('getSky', () => {
     expect(getSky(BOSS_INTERVAL - 1, 1)).not.toEqual(eclipse)
   })
 
+  it('keeps the boss eclipse distinct in every form', () => {
+    for (const tier of ['spirit', 'divine'] as const) {
+      expect(getSky(BOSS_INTERVAL, 0, tier).horizon).not.toEqual(getSky(1, 0, tier).horizon)
+      expect(getSky(1, 0, tier)).not.toEqual(getSky(1, 0))
+    }
+  })
+
   it('survives a corrupted wave number', () => {
     expect(getSky(0, 0)).toEqual(getSky(1, 0))
   })

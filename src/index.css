@@ -13,6 +13,7 @@
   --color-canopy-text: #fbeedd;
   --color-canopy-muted: #e4c7ab;
   --color-canopy-sap: #ffd166;
+  --color-canopy-sap-fill: #ffd166;
   --color-canopy-ink: #2b1206;
   --color-canopy-leaf: #c3e88d;
   --color-canopy-leaf-btn: #3d6b1f;
@@ -22,6 +23,9 @@
   --color-canopy-warn: #ffc78f;
   --color-canopy-danger: #9b2a1f;
   --color-canopy-on-danger: #fff3ef;
+  --color-canopy-root: #c08a5e;
+  --color-canopy-bark: #5b3420;
+  --color-canopy-foliage: #6f9c3d;
 }
 
 /* Self-hosted Latin subset; other scripts fall through to the system stack. */
@@ -103,6 +107,42 @@ body {
   }
 }
 
+/* Matter refines as the plant ascends: lumpy tuber, cut crystal, then pure light. */
+[data-ascension="spirit"] li > article > .tuber {
+  border-radius: 4px 26px;
+}
+
+[data-ascension="divine"] li > article > .tuber {
+  border-radius: 28px;
+  box-shadow: 0 6px 26px rgb(141 155 208 / 45%);
+}
+
+/* One burst when a new form is reached; it also covers the change of palette. */
+@keyframes ascend {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  25% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.3);
+  }
+}
+
+.ascension-burst {
+  position: fixed;
+  inset: -30%;
+  z-index: 45;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle, #fffdf0 0 30%, rgb(255 226 140 / 85%) 45%, transparent 70%);
+  animation: ascend 1.6s ease-out;
+}
+
 /* The study-project button is injected at runtime. Where the page can scroll it would cover the
    roots, so it moves up into the header, left of the three icon buttons. */
 @media (max-width: 1023px) {
@@ -124,7 +164,8 @@ body .rcsm-fab {
 
 @media (prefers-reduced-motion: reduce) {
   .animate-sap,
-  .animate-pulse {
+  .animate-pulse,
+  .ascension-burst {
     animation: none !important;
   }
 }

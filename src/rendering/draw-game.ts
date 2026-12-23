@@ -1,5 +1,6 @@
 import { CANVAS_H, CANVAS_W } from '../config/constants'
 import type { GameState } from '../game'
+import { getTier } from '../ui/ascension'
 import { drawCoins } from './draw-coins'
 import { drawFloatingTexts, drawParticles, drawPortal, drawSunBursts } from './draw-fx'
 import { drawPlant } from './draw-plant'
@@ -45,7 +46,7 @@ export function drawGame(
   drawCoins(ctx, state.coins)
 
   // Draw Projectiles
-  drawProjectiles(ctx, state.projectiles)
+  drawProjectiles(ctx, state.projectiles, getTier(state.plant.level).palette.sapFill)
 
   // Draw Particles
   drawParticles(ctx, state.particles, state.settings.lowPerformance)
