@@ -32,7 +32,12 @@ const SettingsModal = lazy(() => import('./components/SettingsModal'))
 const SkillEvolutionModal = lazy(() => import('./components/SkillEvolutionModal'))
 const SkillInfoModal = lazy(() => import('./components/SkillInfoModal'))
 
-import { SAVE_INTERVAL, STAGES_PER_LEVEL, UI_SYNC_INTERVAL } from './config/constants'
+import {
+  SAVE_INTERVAL,
+  SOL_GENERATOR_LEVEL,
+  STAGES_PER_LEVEL,
+  UI_SYNC_INTERVAL,
+} from './config/constants'
 import {
   buyUpgrade,
   createInitialState,
@@ -645,7 +650,10 @@ export default function App() {
         uiState.abilities.solGenerator.level,
       ),
       ability: uiState.abilities.solGenerator,
-      unavailableReason: uiState.plant.level < 500 ? uiText(t[lang], 'solLocked') : undefined,
+      unlock:
+        uiState.plant.level < SOL_GENERATOR_LEVEL
+          ? { level: SOL_GENERATOR_LEVEL, reason: uiText(t[lang], 'solLocked') }
+          : undefined,
     },
   ]
 
@@ -736,7 +744,7 @@ export default function App() {
               </Suspense>
             )}
 
-            <div className="relative min-h-[17.5rem] flex-1 overflow-hidden">
+            <div className="relative min-h-[15.5rem] flex-1 overflow-hidden">
               <canvas
                 ref={canvasRef}
                 className="absolute inset-0 block h-full w-full"

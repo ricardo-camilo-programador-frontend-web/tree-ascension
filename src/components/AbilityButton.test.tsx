@@ -17,7 +17,7 @@ describe('AbilityButton', () => {
         onClick={vi.fn()}
         onInfo={vi.fn()}
         lang="en"
-        unavailableReason="Unlocks at plant level 500"
+        unlock={{ level: 500, reason: 'Unlocks at plant level 500' }}
       />,
     )
     expect(screen.getByText('Unlocks at plant level 500')).toBeTruthy()
