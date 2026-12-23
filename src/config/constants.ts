@@ -16,6 +16,9 @@ export const VISIBLE_H = 524
 export const STAGES_PER_LEVEL = 5
 export const BOSS_INTERVAL = 5
 
+/** Plant level that makes the Sol Generator available */
+export const SOL_GENERATOR_LEVEL = 500
+
 export const PORTAL_WIDTH_RATIO = 0.1
 
 export const MAX_PARTICLES = 200
