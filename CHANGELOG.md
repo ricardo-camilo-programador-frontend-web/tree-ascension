@@ -5,6 +5,18 @@ All notable changes to Tree Ascension are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+- New layout: the tree is the interface. Upgrades are roots under the ground, abilities are moringa pods on the branch, and plant stages are growth rings
+- Upgrades stay on screen on phones; the drawer that covered the battle is gone
+- The scene fills any screen shape, renders at device pixel density, and its sky follows the five-wave boss cycle
+- Language picker is now an icon button; the FPS readout moved to Options
+
+### Added
+- Price tags fill up as energy approaches the cost
+- Self-hosted Caprasimo display font (SIL OFL 1.1)
+
 ## [1.0.0] - 2026-06-26
 
 ### Added

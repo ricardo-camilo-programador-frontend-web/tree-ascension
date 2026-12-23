@@ -103,7 +103,7 @@ export function ToastContainer() {
   const currentToasts = useSyncExternalStore(subscribeToasts, getToastsSnapshot)
 
   return (
-    <div className="pointer-events-none fixed top-20 left-1/2 z-[9999] flex w-[min(24rem,calc(100vw-1.5rem))] -translate-x-1/2 flex-col gap-2">
+    <div className="pointer-events-none fixed top-1 lg:top-20 left-1/2 z-[9999] flex w-[min(24rem,calc(100vw-1.5rem))] -translate-x-1/2 flex-col gap-2">
       {currentToasts.slice(-3).map(toast => (
         <div key={toast.id} className="pointer-events-auto">
           <ToastItem toast={toast} />

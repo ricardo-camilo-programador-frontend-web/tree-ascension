@@ -1,13 +1,12 @@
 import { CANVAS_H } from '../config/constants'
 import type { GameState } from '../game'
-import { formatNumber } from '../utils/number'
 
 export function drawPlant(
   ctx: CanvasRenderingContext2D,
   state: GameState,
   internalH: number = CANVAS_H,
 ): void {
-  const { level, stage, evolutionProgress } = state.plant
+  const { level, stage } = state.plant
   const x = 150
   const y = internalH - 100
   const time = state.timers.gameTime
@@ -148,19 +147,6 @@ export function drawPlant(
 
   ctx.restore()
 
-  // Evolution Progress Bar
-  const totalEvolutions = (level - 1) * 5 + (stage - 1)
-  const requiredProgress = 100 * 1.2 ** totalEvolutions
-  const evoPercent = Math.max(0, Math.min(1, evolutionProgress / requiredProgress))
-
-  ctx.fillStyle = '#1e3a8a'
-  ctx.fillRect(x - 40, y + 32, 80, 6)
-  ctx.fillStyle = '#3b82f6'
-  ctx.fillRect(x - 40, y + 32, 80 * evoPercent, 6)
-  ctx.strokeStyle = '#000'
-  ctx.lineWidth = 1
-  ctx.strokeRect(x - 40, y + 32, 80, 6)
-
   // HP Bar
   const hpPercent = Math.max(0, state.playerHealth / state.maxPlayerHealth)
   ctx.fillStyle = '#ef4444'
@@ -170,14 +156,4 @@ export function drawPlant(
   ctx.strokeStyle = '#000'
   ctx.lineWidth = 2
   ctx.strokeRect(x - 40, y + 20, 80, 8)
-
-  // HP Text
-  ctx.fillStyle = '#fff'
-  ctx.font = 'bold 10px sans-serif'
-  ctx.textAlign = 'center'
-  ctx.fillText(
-    `HP: ${formatNumber(state.playerHealth)} / ${formatNumber(state.maxPlayerHealth)}`,
-    x,
-    y + 45,
-  )
 }

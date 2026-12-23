@@ -1,8 +1,8 @@
-import { Zap } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { type Language, t } from '../i18n'
 import { cn } from '../ui/cn'
-import { Button } from './ui/Button'
+import { formatNumber } from '../utils/number'
+import { CostTag } from './CostTag'
 
 export interface UpgradeButtonProps {
   icon: ReactNode
@@ -10,72 +10,61 @@ export interface UpgradeButtonProps {
   level: number
   cost: number
   count: number
+  energy: number
   canAfford: boolean
   effect: string
   onClick: () => void
-  onIconClick?: () => void
-  formatNumber: (n: number) => string
+  onInfo: () => void
   lang: Language
-  accentClass: string
-  unavailableReason?: string
 }
 
+/** A tuber at the end of a root: the whole body buys, the icon explains. */
 export default function UpgradeButton({
   icon,
   title,
   level,
   cost,
   count,
+  energy,
   canAfford,
   effect,
   onClick,
-  onIconClick,
-  formatNumber,
+  onInfo,
   lang,
-  accentClass,
-  unavailableReason,
 }: UpgradeButtonProps) {
   const copy = t[lang]
   return (
-    <article
-      className={cn(
-        'flex flex-col gap-2 rounded-2xl border border-canopy-line bg-canopy-raised p-3',
-        accentClass,
-      )}
-    >
-      <div className="flex items-start gap-3">
-        <button
-          type="button"
-          onClick={onIconClick}
-          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-canopy-line bg-canopy-bg text-canopy-text"
-          aria-label={`${title} — ${copy.description}`}
-        >
-          {icon}
-        </button>
-        <div className="min-w-0 flex-1">
-          <h3 className="truncate text-base font-semibold text-canopy-text">{title}</h3>
-          <p className="text-xs font-semibold uppercase tracking-wide text-canopy-muted">
-            {copy.level} {level}
-          </p>
-        </div>
-      </div>
-      <p className="truncate text-sm text-canopy-leaf">{effect}</p>
-      {unavailableReason ? (
-        <p className="rounded-xl border border-canopy-line bg-canopy-bg px-3 py-2 text-sm text-canopy-muted">
-          {unavailableReason}
-        </p>
-      ) : (
-        <Button variant="secondary" onClick={onClick} disabled={!canAfford} className="w-full">
-          <span>
-            {copy.upgrades}
-            {count > 1 ? ` x${count}` : ''}
+    <article className="relative h-full">
+      <button
+        type="button"
+        onClick={onClick}
+        disabled={!canAfford}
+        aria-label={`${copy.upgrades}: ${title}, ${copy.level} ${level}, ${effect}, ${copy.cost} ${formatNumber(cost)}`}
+        className={cn(
+          'tuber flex h-full w-full flex-col gap-1.5 border-2 bg-canopy-raised px-2.5 pt-2.5 pb-2 text-left transition active:scale-[0.97] disabled:cursor-not-allowed disabled:active:scale-100 md:px-3.5 md:pb-3',
+          canAfford ? 'border-canopy-sap hover:brightness-110' : 'border-canopy-line',
+        )}
+      >
+        <span className="flex min-h-9 flex-col justify-center pl-10 text-xs leading-snug md:pl-12">
+          <span className="truncate font-bold text-canopy-leaf md:text-sm">{effect}</span>
+          <span className="truncate tabular-nums text-canopy-muted">
+            <span className="hidden min-[380px]:inline">{copy.level} </span>
+            {level}
           </span>
-          <span className="inline-flex items-center gap-1 rounded-lg bg-canopy-bg px-2 py-0.5 font-mono text-sm text-canopy-sap">
-            <Zap className="h-3.5 w-3.5" aria-hidden="true" />
-            {formatNumber(cost)}
-          </span>
-        </Button>
-      )}
+        </span>
+        <span className="line-clamp-2 flex-1 text-xs leading-tight font-semibold text-canopy-text md:text-sm">
+          {title}
+        </span>
+        <CostTag cost={cost} count={count} energy={energy} canAfford={canAfford} />
+      </button>
+      <button
+        type="button"
+        onClick={onInfo}
+        className="absolute top-2 left-2 inline-flex h-10 w-10 items-center justify-center rounded-full bg-canopy-bg hover:brightness-125 md:left-3"
+        aria-label={`${title} — ${copy.description}`}
+      >
+        {icon}
+      </button>
     </article>
   )
 }

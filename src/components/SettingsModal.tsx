@@ -9,6 +9,7 @@ export interface SettingsModalProps {
   audio: AudioSettings
   onToggleMute: () => void
   onVolumeChange: (e: React.ChangeEvent<HTMLInputElement>) => void
+  fps: number
   lowPerformance: boolean
   onTogglePerformance: () => void
   onManualSave: () => void
@@ -29,6 +30,7 @@ export default function SettingsModal({
   audio,
   onToggleMute,
   onVolumeChange,
+  fps,
   lowPerformance,
   onTogglePerformance,
   onManualSave,
@@ -78,6 +80,7 @@ export default function SettingsModal({
           <div>
             <h3 className="font-semibold text-canopy-text">{copy.lowPerformance}</h3>
             <p className="text-sm text-canopy-muted">{copy.reducesVisualEffects}</p>
+            <p className="text-sm tabular-nums text-canopy-muted">{fps} FPS</p>
           </div>
           <Button
             variant={lowPerformance ? 'primary' : 'secondary'}

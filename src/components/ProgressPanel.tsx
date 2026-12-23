@@ -287,7 +287,7 @@ export default function ProgressPanel({ lang, uiState, onClose }: ProgressPanelP
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <button
         type="button"
-        className="absolute inset-0 bg-[#07140f]/85 backdrop-blur-sm"
+        className="absolute inset-0 bg-canopy-bg/85 backdrop-blur-sm"
         aria-label={t[lang].close || 'Close'}
         onClick={onClose}
       />
