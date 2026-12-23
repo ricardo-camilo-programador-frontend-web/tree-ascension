@@ -39,7 +39,7 @@ export default function UpgradeButton({
         type="button"
         onClick={onClick}
         disabled={!canAfford}
-        aria-label={`${copy.upgrades}: ${title}, ${copy.level} ${level}, ${effect}, ${copy.cost} ${formatNumber(cost)}`}
+        aria-label={`${copy.upgrades}${count > 1 ? ` x${count}` : ''}: ${title}, ${copy.level} ${level}, ${effect}, ${copy.cost} ${formatNumber(cost)}`}
         className={cn(
           'tuber flex h-full w-full flex-col gap-1.5 border-2 bg-canopy-raised px-2.5 pt-2.5 pb-2 text-left transition active:scale-[0.97] disabled:cursor-not-allowed disabled:active:scale-100 md:px-3.5 md:pb-3',
           canAfford ? 'border-canopy-sap-fill hover:brightness-110' : 'border-canopy-line',

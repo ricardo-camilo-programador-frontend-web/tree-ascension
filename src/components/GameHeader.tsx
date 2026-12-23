@@ -1,5 +1,5 @@
 import { Globe, Settings, Trophy, Zap } from 'lucide-react'
-import { BOSS_INTERVAL } from '../config/constants'
+import { BOSS_INTERVAL, STAGES_PER_LEVEL } from '../config/constants'
 import { type Language, languages, t } from '../i18n'
 import { uiText } from '../i18n/ui-text'
 import { getTier } from '../ui/ascension'
@@ -89,6 +89,9 @@ export function GameHeader({
             </span>
             <span className="hidden text-xs text-canopy-muted min-[380px]:block sm:text-sm">
               {uiText(copy, getTier(plantLevel).id)}
+            </span>
+            <span className="sr-only">
+              {copy.autoEvolution}: {plantStage}/{STAGES_PER_LEVEL}
             </span>
           </span>
         </button>
