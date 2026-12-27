@@ -138,6 +138,8 @@ function restoreGrowth({ stage, evolutionProgress }: SaveData['player']): {
 
 function mapSaveToState(save: SaveData): GameState {
   const state = createInitialState()
+  // The first updateGame after load credits the time since the save, capped by MAX_DT.
+  state.lastTimestamp = Number.isFinite(save.timestamp) ? save.timestamp : Date.now()
 
   // Restore player
   state.plant.level = save.player.level

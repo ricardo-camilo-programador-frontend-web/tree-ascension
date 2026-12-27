@@ -630,6 +630,13 @@ export const applyDamageToPlayer = (state: GameState, amount: number) => {
   })
 }
 
+/** Seconds since `since`, capped at MAX_DT like updateGame's own step limit. */
+export const getOfflineSeconds = (since: number, now: number = Date.now()): number => {
+  const elapsed = (now - since) / 1000
+  if (!Number.isFinite(elapsed) || elapsed <= 0) return 0
+  return Math.min(elapsed, MAX_DT)
+}
+
 export const updateGame = (state: GameState, _unused_dt: number) => {
   const now = Date.now()
   const realDt = (now - state.lastTimestamp) / 1000

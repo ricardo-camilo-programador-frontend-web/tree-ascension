@@ -229,6 +229,8 @@ export const pt: TranslationSet = {
   },
   waveComplete: 'Onda Completa!',
   ui: {
+    welcomeBack:
+      'Bem-vindo de volta! Sua árvore continuou crescendo por {minutes} min enquanto você esteve fora.',
     onboarding:
       'Clique nos inimigos, compre melhorias e segure a linha. O prestígio abre na onda 50.',
     gotIt: 'Entendi',

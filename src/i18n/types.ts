@@ -227,6 +227,7 @@ export type TranslationSet = {
   moringa: MoringaTranslations
   ui?: {
     onboarding: string
+    welcomeBack: string
     gotIt: string
     noEvolutions: string
     milestonesClear: string

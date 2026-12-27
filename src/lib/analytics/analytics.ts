@@ -2,10 +2,13 @@ import { type AnalyticsConfig, resolveAnalyticsConfig } from './config'
 
 type ClarityFn = ((...args: unknown[]) => void) & { q?: unknown[][] }
 
+type GtagFn = (...args: unknown[]) => void
+
 declare global {
   interface Window {
     dataLayer?: unknown[]
     clarity?: ClarityFn
+    gtag?: GtagFn
   }
 }
 
@@ -34,10 +37,14 @@ function loadClarity(config: AnalyticsConfig): void {
 function loadGa4(config: AnalyticsConfig): void {
   if (!config.ga4Id) return
   window.dataLayer = window.dataLayer || []
-  const gtag = (...args: unknown[]) => window.dataLayer!.push(args)
+  // gtag.js reads the `arguments` object, so this must stay a function expression.
+  window.gtag = function gtag() {
+    // eslint-disable-next-line prefer-rest-params
+    window.dataLayer!.push(arguments)
+  }
   appendScript(`https://www.googletagmanager.com/gtag/js?id=${config.ga4Id}`)
-  gtag('js', new Date())
-  gtag('config', config.ga4Id)
+  window.gtag('js', new Date())
+  window.gtag('config', config.ga4Id)
 }
 
 function loadGtm(config: AnalyticsConfig): boolean {
@@ -69,4 +76,18 @@ export function initAnalytics(env: Record<string, string | undefined> = import.m
     loadGa4(config)
   }
   loadCounter(config)
+}
+
+export type AnalyticsParams = Record<string, string | number>
+
+/**
+ * Sends a funnel event to GA4 when gtag is loaded, otherwise to the GTM dataLayer.
+ * Does nothing when analytics is disabled or not loaded.
+ */
+export function trackEvent(name: string, params: AnalyticsParams = {}): void {
+  if (window.gtag) {
+    window.gtag('event', name, params)
+    return
+  }
+  window.dataLayer?.push({ event: name, ...params })
 }
