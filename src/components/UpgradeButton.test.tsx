@@ -24,7 +24,7 @@ describe('UpgradeButton', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /description/i }))
     expect(onInfo).toHaveBeenCalledOnce()
-    fireEvent.click(screen.getByRole('button', { name: /upgrades/i }))
+    fireEvent.click(screen.getByRole('button', { name: /^x1\.15 level 2 plant damage 18/i }))
     expect(onClick).toHaveBeenCalledOnce()
   })
 
@@ -44,7 +44,7 @@ describe('UpgradeButton', () => {
         lang="en"
       />,
     )
-    expect(screen.getByRole('button', { name: /upgrades x9/i })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /^x1\.15 level 2 plant damage 90 x9/i })).toBeTruthy()
   })
 
   it('disables the purchase when the player cannot afford it', () => {
@@ -63,6 +63,9 @@ describe('UpgradeButton', () => {
         lang="en"
       />,
     )
-    expect(screen.getByRole('button', { name: /upgrades/i })).toHaveProperty('disabled', true)
+    expect(screen.getByRole('button', { name: /^x1 level 1 plant damage 40/i })).toHaveProperty(
+      'disabled',
+      true,
+    )
   })
 })

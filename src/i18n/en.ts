@@ -228,6 +228,7 @@ export const en: TranslationSet = {
   },
   waveComplete: 'Wave Complete!',
   ui: {
+    welcomeBack: 'Welcome back! Your tree kept growing for {minutes} min while you were away.',
     onboarding: 'Click enemies, buy upgrades, hold the line. Prestige opens at wave 50.',
     gotIt: 'Got it',
     noEvolutions: 'No evolutions yet. Keep growing to unlock a path.',

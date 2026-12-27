@@ -1,0 +1,23 @@
+# Tree Ascension
+
+> Tree Ascension is a free, browser-based 2D incremental idle tower defense game inspired by Cookie Clicker and Plants vs. Zombies. Your plant grows on its own, you spend energy on upgrades, and the tree moves through five tiers as it evolves.
+
+The game runs in the browser with no installation or account. Progress is saved in the browser. The game scene is drawn on a canvas; the HUD, upgrade buttons and ability buttons are regular HTML elements with accessible names.
+
+## How to play
+
+- Energy comes from collecting suns that appear on the game scene.
+- Spend energy on root upgrades (the shop) and on pod abilities.
+- Waves of zombies attack; upgrades and abilities help the plant defend.
+- Each plant level advances the tree; levels group into five tiers: sprout, blossom, tree, spirit and divine.
+- Resetting the tree keeps your prestige, so each reset builds on the last.
+
+## Links
+
+- [Play Tree Ascension](https://rc-tree-ascension.netlify.app/): the game (English by default, with 20 languages in the header menu)
+- [Source code](https://github.com/ricardo-camilo-programador-frontend-web/tree-ascension): React 19, TypeScript, Vite, Canvas, MIT license
+
+## Notes for AI agents
+
+- Prefer the HTML controls (buttons with labels) over clicks on the canvas.
+- Game state is not exposed as an API. Read the HUD text for energy, wave and player health.

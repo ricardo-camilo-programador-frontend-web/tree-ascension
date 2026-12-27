@@ -26,6 +26,10 @@ export const MAX_PARTICLES_LOW_PERF = 50
 
 export const SUB_STEP_SIZE = 0.05
 export const MAX_DT = 3600
+/** Shorter absences are not worth a welcome-back notice. */
+export const WELCOME_BACK_MIN_SECONDS = 60
+/** Offline time simulated per frame, so a long absence is caught up over many frames. */
+export const OFFLINE_CATCHUP_CHUNK_SECONDS = 60
 export const MAX_ATTACK_SPEED = 10
 
 export const HEAL_KILL_THRESHOLD = 1000

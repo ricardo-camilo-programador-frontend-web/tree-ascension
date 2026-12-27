@@ -112,7 +112,7 @@ export default function AbilityButton({
           type="button"
           onClick={onClick}
           disabled={!canAfford}
-          aria-label={`${isUnlocked ? copy.upgrades : copy.unlock}${count > 1 ? ` x${count}` : ''}: ${title}, ${status}, ${effect}, ${copy.cost} ${formatNumber(cost)}`}
+          aria-label={`${copy.level} ${ability.level} ${title}${count > 1 ? ` x${count}` : ''}, ${isUnlocked ? copy.upgrades : copy.unlock}, ${status}, ${effect}, ${copy.cost} ${formatNumber(cost)}`}
           className="flex min-w-0 flex-1 flex-col justify-center gap-0.5 rounded-b-2xl pr-1 text-left -outline-offset-2 transition sm:pr-1.5 active:scale-[0.97] disabled:cursor-not-allowed disabled:active:scale-100"
         >
           <span className="flex w-full items-baseline justify-between gap-1 text-[11px] leading-tight">

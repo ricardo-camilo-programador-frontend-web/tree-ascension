@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://rc-tree-ascension.netlify.app/sitemap.xml
