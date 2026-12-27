@@ -1,5 +1,5 @@
 import { STAGES_PER_LEVEL } from './config/constants'
-import { calculateMaxHp, createInitialState, type GameState } from './game'
+import { calculateMaxHp, createInitialState, type GameState, getOfflineSeconds } from './game'
 
 const SAVE_KEY = 'plant_clicker_save'
 const BACKUP_KEY = 'plant_clicker_save_backup'
@@ -62,7 +62,8 @@ function generateHash(str: string): string {
 function mapStateToSave(state: GameState): SaveData {
   return {
     version: CURRENT_VERSION,
-    timestamp: Date.now(),
+    // Unsimulated offline time stays owed: saving earlier by that amount keeps it for the next load.
+    timestamp: Date.now() - state.pendingOfflineSeconds * 1000,
     player: {
       level: state.plant.level,
       stage: state.plant.stage,
@@ -138,8 +139,8 @@ function restoreGrowth({ stage, evolutionProgress }: SaveData['player']): {
 
 function mapSaveToState(save: SaveData): GameState {
   const state = createInitialState()
-  // The first updateGame after load credits the time since the save, capped by MAX_DT.
-  state.lastTimestamp = Number.isFinite(save.timestamp) ? save.timestamp : Date.now()
+  state.lastTimestamp = Date.now()
+  state.pendingOfflineSeconds = getOfflineSeconds(save.timestamp)
 
   // Restore player
   state.plant.level = save.player.level

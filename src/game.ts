@@ -28,6 +28,7 @@ import {
   MAX_DT,
   MAX_PARTICLES,
   MAX_PARTICLES_LOW_PERF,
+  OFFLINE_CATCHUP_CHUNK_SECONDS,
   PLANT_X,
   PLANT_Y,
   STAGES_PER_LEVEL,
@@ -249,6 +250,8 @@ export interface GameState {
   lastCompletedWave: number
   waveCompleted: boolean
   lastTimestamp: number
+  /** Offline time still to simulate, consumed in small chunks so loading never blocks a frame. */
+  pendingOfflineSeconds: number
 }
 
 export const calculateMaxHp = (level: number): number => {
@@ -341,6 +344,7 @@ export const createInitialState = (): GameState => ({
   lastCompletedWave: 0,
   waveCompleted: false,
   lastTimestamp: Date.now(),
+  pendingOfflineSeconds: 0,
 })
 
 resetNextId()
@@ -637,6 +641,17 @@ export const getOfflineSeconds = (since: number, now: number = Date.now()): numb
   return Math.min(elapsed, MAX_DT)
 }
 
+const simulate = (state: GameState, seconds: number) => {
+  // Very small intervals are skipped to avoid precision issues.
+  if (seconds < 0.001) return
+  let remaining = seconds
+  while (remaining > 0) {
+    const step = Math.min(remaining, SUB_STEP_SIZE) // 50ms chunks for better stability
+    runUpdateStep(state, step)
+    remaining -= step
+  }
+}
+
 export const updateGame = (state: GameState, _unused_dt: number) => {
   const now = Date.now()
   const realDt = (now - state.lastTimestamp) / 1000
@@ -644,17 +659,12 @@ export const updateGame = (state: GameState, _unused_dt: number) => {
 
   if (state.modal.isOpen) return
 
-  let effectiveDt = Math.min(realDt, MAX_DT)
-
-  // If dt is very small (e.g. < 1ms), skip to avoid precision issues
-  if (effectiveDt < 0.001) return
-
-  const subStepSize = SUB_STEP_SIZE // 50ms chunks for better stability
-  while (effectiveDt > 0) {
-    const step = Math.min(effectiveDt, subStepSize)
-    runUpdateStep(state, step)
-    effectiveDt -= step
+  if (state.pendingOfflineSeconds > 0) {
+    const chunk = Math.min(state.pendingOfflineSeconds, OFFLINE_CATCHUP_CHUNK_SECONDS)
+    state.pendingOfflineSeconds -= chunk
+    simulate(state, chunk)
   }
+  simulate(state, Math.min(realDt, MAX_DT))
 }
 
 export const getEvolutionSpeed = (evolutionSpeedLevel: number): number => {

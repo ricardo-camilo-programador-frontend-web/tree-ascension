@@ -46,7 +46,6 @@ import {
   drawGame,
   type GameState,
   getEvolutionSpeed,
-  getOfflineSeconds,
   getUpgradeCostTotal,
   handleCanvasClick,
   resetGame,
@@ -146,7 +145,7 @@ export default function App() {
 
     const loadedState = loadGame()
     if (loadedState) {
-      const awaySeconds = getOfflineSeconds(loadedState.lastTimestamp)
+      const awaySeconds = loadedState.pendingOfflineSeconds
       gameState.current = loadedState
       setUiState(mapStateToUI(loadedState))
       if (awaySeconds >= WELCOME_BACK_MIN_SECONDS) {
@@ -159,7 +158,6 @@ export default function App() {
         trackEvent('welcome_back', { minutes })
       }
     }
-    trackEvent('session_start', { returning: loadedState ? 1 : 0 })
 
     // A loaded save is already in its form; only live growth is celebrated.
     tierRef.current = getTierIndex(gameState.current.plant.level)
