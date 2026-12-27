@@ -641,6 +641,17 @@ export const getOfflineSeconds = (since: number, now: number = Date.now()): numb
   return Math.min(elapsed, MAX_DT)
 }
 
+/** Offline catch-up: growth only, so an absence never costs health or waves. */
+export const growOffline = (state: GameState, seconds: number) => {
+  if (seconds < 0.001) return
+  let remaining = seconds
+  while (remaining > 0) {
+    const step = Math.min(remaining, SUB_STEP_SIZE)
+    advanceGrowth(state, step)
+    remaining -= step
+  }
+}
+
 const simulate = (state: GameState, seconds: number) => {
   // Very small intervals are skipped to avoid precision issues.
   if (seconds < 0.001) return
@@ -662,7 +673,7 @@ export const updateGame = (state: GameState, _unused_dt: number) => {
   if (state.pendingOfflineSeconds > 0) {
     const chunk = Math.min(state.pendingOfflineSeconds, OFFLINE_CATCHUP_CHUNK_SECONDS)
     state.pendingOfflineSeconds -= chunk
-    simulate(state, chunk)
+    growOffline(state, chunk)
   }
   simulate(state, Math.min(realDt, MAX_DT))
 }
@@ -671,10 +682,8 @@ export const getEvolutionSpeed = (evolutionSpeedLevel: number): number => {
   return 5 * 1.5 ** (evolutionSpeedLevel - 1)
 }
 
-const runUpdateStep = (state: GameState, dt: number) => {
-  state.timers.gameTime += dt
-
-  // Evolution
+/** Plant growth only: evolution and level-ups. Shared by live play and offline catch-up. */
+const advanceGrowth = (state: GameState, dt: number) => {
   const totalEvolutions = (state.plant.level - 1) * STAGES_PER_LEVEL + (state.plant.stage - 1)
   const requiredProgress = 100 * 1.2 ** totalEvolutions
   const evolutionSpeed = getEvolutionSpeed(state.upgrades.evolutionSpeedLevel)
@@ -720,6 +729,11 @@ const runUpdateStep = (state: GameState, dt: number) => {
       })
     }
   }
+}
+
+const runUpdateStep = (state: GameState, dt: number) => {
+  state.timers.gameTime += dt
+  advanceGrowth(state, dt)
 
   // Abilities Cooldowns
   if (state.abilities.sunBurst.cooldown > 0) state.abilities.sunBurst.cooldown -= dt
