@@ -51,7 +51,7 @@ import {
   resetGame,
   updateGame,
 } from './game'
-import { type Language, languages, t } from './i18n'
+import { type Language, languages, loadLanguage, t } from './i18n'
 import { getTrunkX } from './rendering/viewport'
 import { exportSave, importSave, loadGame, resetSave, saveGame } from './saveSystem'
 import { applyTier, getTier, getTierIndex } from './ui/ascension'
@@ -60,6 +60,19 @@ import { fpsCounter, isPageHidden } from './utils/performance'
 
 /** Sharper than this costs fill rate without a visible gain. */
 const MAX_PIXEL_DENSITY = 2
+
+let welcomeBackShown = false
+
+/** Shows the return notice once per page load, in the saved language. */
+function showWelcomeBack(lang: Language, awaySeconds: number) {
+  if (welcomeBackShown) return
+  welcomeBackShown = true
+  const minutes = Math.max(1, Math.round(awaySeconds / 60))
+  void loadLanguage(lang).then(copy => {
+    showToast(uiText(copy, 'welcomeBack').replace('{minutes}', String(minutes)), 'success', 6000)
+    trackEvent('welcome_back', { minutes })
+  })
+}
 
 function LoadingNote({ lang }: { lang: Language }) {
   return (
@@ -148,15 +161,7 @@ export default function App() {
       const awaySeconds = loadedState.pendingOfflineSeconds
       gameState.current = loadedState
       setUiState(mapStateToUI(loadedState))
-      if (awaySeconds >= WELCOME_BACK_MIN_SECONDS) {
-        const minutes = Math.max(1, Math.round(awaySeconds / 60))
-        const message = uiText(t[langRef.current], 'welcomeBack').replace(
-          '{minutes}',
-          String(minutes),
-        )
-        showToast(message, 'success', 6000)
-        trackEvent('welcome_back', { minutes })
-      }
+      if (awaySeconds >= WELCOME_BACK_MIN_SECONDS) showWelcomeBack(langRef.current, awaySeconds)
     }
 
     // A loaded save is already in its form; only live growth is celebrated.
